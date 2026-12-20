@@ -248,7 +248,7 @@ function updateSpots(old) {
         } else if (s.hidden === 'glitter') {
           crunchSound();
           sparkleBurst(btn);
-          toast(`✨ ${who} found ${what}! +3 points! ✨`, 'gold');
+          toast(`✨ ${who} found ${what}! +${pointsFor("glitter")} points! ✨`, 'gold');
         } else {
           foundSound();
           toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${who} found ${what}!`);

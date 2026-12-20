@@ -152,7 +152,7 @@ export function glitterSVG([light, dark]) {
 }
 
 SQUISHIES.glitter = {
-  name: 'Glittery Needoh', a: 'a GLITTERY NEEDOH', chance: 0.6, points: 3, note: 'rare and CRUNCHY! worth 3',
+  name: 'Glittery Needoh', a: 'a GLITTERY NEEDOH', chance: 0.6, points: 6, note: 'rare and CRUNCHY! worth 6',
   colors: [['#ffc9de', '#e64980'], ['#d0bfff', '#7048e8'], ['#a5d8ff', '#1c7ed6'], ['#ffec99', '#f59f00'], ['#b2f2bb', '#2f9e44']],
   draw: glitterSVG,
 };
