@@ -258,7 +258,7 @@ function remember(op) { undoStack.push(op); if (undoStack.length > 200) undoStac
 function selectTool(t) {
   tool = t;
   closePopup();
-  document.querySelectorAll('.card, .tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('.item-card, .tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const def = ITEMS[t];
   setGhost(def ? t : null, color);
   hint(t === 'hand' ? (isTouch ? 'Drag to look around. Two fingers to zoom. Tap a thing to turn it, or hold it to move it.' : 'Drag to look around. Drag a thing to move it. Click it to turn or remove it.')
@@ -567,8 +567,8 @@ function renderTabs() {
 }
 function renderCards() {
   $('cards').innerHTML = Object.entries(ITEMS).filter(([, d]) => d.cat === category).map(([t, d]) =>
-    `<button class="card ${t === tool ? 'on' : ''}" data-t="${t}" title="${d.name}"><span class="em">${d.emoji}</span><span>${d.name}</span></button>`).join('');
-  $('cards').querySelectorAll('.card').forEach(b => b.addEventListener('pointerdown', e => cardDrag(e, b.dataset.t)));
+    `<button class="item-card ${t === tool ? 'on' : ''}" data-t="${t}" title="${d.name}"><span class="em">${d.emoji}</span><span>${d.name}</span></button>`).join('');
+  $('cards').querySelectorAll('.item-card').forEach(b => b.addEventListener('pointerdown', e => cardDrag(e, b.dataset.t)));
   $('cards').scrollLeft = 0;
 }
 function renderColors() {
