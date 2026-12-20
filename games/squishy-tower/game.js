@@ -8,8 +8,8 @@
 
 import { showLobby } from '../../shared/lobby.js';
 import { FLOORS } from './floors.js';
-import { SQUISHIES, randomKind, drawSquishy, needohSVG } from './squishies.js';
-import { squishSound, foundSound, clearedSound, winSound, setSound, soundOn } from './sounds.js';
+import { SQUISHIES, randomKind, drawSquishy, pointsFor } from './squishies.js';
+import { squishSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from './sounds.js';
 
 const room = await showLobby({ game: 'squishy-tower', title: '🎄 Squishy Christmas Tower' });
 
@@ -38,12 +38,23 @@ function makeFloor(theme) {
   };
 }
 
+// Hide the one golden squishy in an empty spot on a random floor.
+function hideGolden(floors) {
+  const f = Math.floor(Math.random() * floors.length);
+  const empty = floors[f].spots.map((s, i) => (s.hidden ? -1 : i)).filter(i => i >= 0);
+  floors[f].spots[empty[Math.floor(Math.random() * empty.length)]].golden = true;
+  return floors;
+}
+
+// What's in a spot: 'golden', a kind like 'needoh', or null for nothing.
+const kindOf = spot => (spot.golden ? 'golden' : spot.hidden);
+
 function newGame() {
   clearTimeout(advanceTimer); advanceTimer = null;
   setState({
     game: Date.now(),             // tells everyone this is a brand new game
     floor: 0,
-    floors: FLOORS.map(makeFloor),
+    floors: hideGolden(FLOORS.map(makeFloor)),
     scores: {},                   // playerId -> { needoh: 2, kitty: 1, ... }
     phase: 'play',                // 'play' | 'cleared' | 'won'
     hint: null,
@@ -65,9 +76,11 @@ function search(floor, i, by) {
     const spot = state.floors[floor].spots[i];
     spot.searched = true;
     spot.by = by;
-    if (spot.hidden) {
+    if (kindOf(spot)) {
       const s = (state.scores[by] ||= {});
-      s[spot.hidden] = (s[spot.hidden] || 0) + 1;
+      s[kindOf(spot)] = (s[kindOf(spot)] || 0) + 1;
+    }
+    if (spot.hidden) {
       state.lastFind = Date.now();
       if (state.hint === i) state.hint = null;
       const left = state.floors[floor].spots.filter(s => s.hidden && !s.searched).length;
@@ -200,23 +213,32 @@ function updateSpots(old) {
     const f = Number(btn.dataset.f), i = Number(btn.dataset.i);
     const s = state.floors[f].spots[i];
     btn.classList.toggle('searched', s.searched);
-    btn.classList.toggle('has-item', Boolean(s.hidden && s.searched));
+    btn.classList.toggle('has-item', Boolean(kindOf(s) && s.searched));
     btn.classList.toggle('hint', f === state.floor && state.hint === i);
     const justNow = old && !old.floors[f].spots[i].searched && s.searched;
-    if (s.searched && s.hidden && !btn.querySelector('.item')) {
-      const p = room.player(s.by);
+    // At the end, show where a golden squishy nobody found was hiding.
+    const reveal = s.golden && !s.searched && state.phase === 'won';
+    if ((s.searched || reveal) && kindOf(s) && !btn.querySelector('.item')) {
+      const p = s.searched && room.player(s.by);
       const el = document.createElement('div');
-      el.className = 'item';
-      el.innerHTML = drawSquishy(s.hidden, s.color) +
+      el.className = 'item' + (s.golden ? ' golden' : '') + (reveal ? ' missed' : '');
+      el.innerHTML = drawSquishy(kindOf(s), s.color) +
         (p ? `<span class="tag" style="background:${p.color}">${p.name}</span>` : '');
       if (!justNow) el.style.animationDelay = '-1s, 0s'; // already found: no pop
       btn.appendChild(el);
       if (justNow) {
-        foundSound();
-        const what = SQUISHIES[s.hidden]?.a || 'a squishy';
-        toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${p ? p.name : 'Someone'} found ${what}!`);
+        const what = SQUISHIES[kindOf(s)]?.a || 'a squishy';
+        const who = s.by === room.me.id ? 'You' : (p ? p.name : 'Someone');
+        if (s.golden) {
+          goldenSound();
+          sparkleBurst(btn);
+          toast(`🌟 ${who} found ${what}! +5 points! 🌟`, 'gold');
+        } else {
+          foundSound();
+          toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${who} found ${what}!`);
+        }
       }
-    } else if (justNow && !s.hidden) {
+    } else if (justNow && !kindOf(s)) {
       const puff = document.createElement('span');
       puff.className = 'puff';
       puff.textContent = ['❄️', '💨', '✨'][i % 3];
@@ -230,7 +252,7 @@ function renderScores() {
   if (!state) return;
   $('scores').innerHTML = room.players.map(p => {
     return `<div class="score"><span class="dot" style="background:${p.color}"></span>${p.name}
-      ${drawSquishy('needoh')} ${total(p)}</div>`;
+      ⭐ ${points(p)}</div>`;
   }).join('');
 }
 
@@ -254,18 +276,25 @@ function renderOverlay(old) {
     if (old) clearedSound();
   } else if (state.phase === 'won') {
     ov.hidden = false;
-    const ranked = [...room.players].sort((a, b) => total(b) - total(a));
-    const team = room.players.reduce((n, p) => n + total(p), 0);
+    const ranked = [...room.players].sort((a, b) => points(b) - points(a));
+    const team = room.players.reduce((n, p) => n + count(p), 0);
+    const goldFinder = room.players.find(p => state.scores[p.id]?.golden);
+    let goldSpot = null;
+    state.floors.forEach((fl, f) => fl.spots.forEach((s, i) => { if (s.golden) goldSpot = { f, i, s }; }));
+    const goldNote = goldFinder
+      ? `🌟 ${goldFinder.name} found the golden squishy!`
+      : goldSpot ? `The golden squishy was hiding in the ${FLOORS[goldSpot.f].spots[goldSpot.i].label} on Floor ${goldSpot.f + 1}! Look for it next time 👀` : '';
     ov.innerHTML = `
       <div class="card">
         <h2>You climbed the Squishy Christmas Tower! 🎄</h2>
-        <div class="big-squishy">${needohSVG(['#fff3bf', '#f59f00'])}</div>
+        <div class="big-squishy">${drawSquishy('golden')}</div>
         <p>Your team found <b>${team}</b> squishies!</p>
+        <p class="gold-note">${goldNote}</p>
         <ul class="final">${ranked.map(p => {
           const s = state.scores[p.id] || {};
           const found = Object.keys(SQUISHIES).filter(k => s[k])
             .map(k => `<span class="got">${drawSquishy(k, 1)}${s[k]}</span>`).join('') || 'no squishies this time';
-          return `<li><span class="dot" style="background:${p.color}"></span><b>${p.name}</b> ${found}</li>`;
+          return `<li><span class="dot" style="background:${p.color}"></span><b>${p.name}</b> ⭐${points(p)} ${found}</li>`;
         }).join('')}</ul>
         ${room.isHost() ? '<button id="again" class="big">Play again! 🔁</button>' : '<p>The host can start a new game.</p>'}
         <a href="../../" class="back">← Back to the arcade</a>
@@ -279,14 +308,30 @@ function renderOverlay(old) {
   }
 }
 
-function total(p) {
-  const s = state.scores[p.id];
-  return s ? Object.values(s).reduce((a, b) => a + b, 0) : 0;
+// How many squishies a player found, and how many points they're worth.
+function count(p) {
+  return Object.values(state.scores[p.id] || {}).reduce((a, b) => a + b, 0);
+}
+function points(p) {
+  return Object.entries(state.scores[p.id] || {}).reduce((n, [k, v]) => n + v * pointsFor(k), 0);
 }
 
-function toast(text) {
+function sparkleBurst(btn) {
+  for (let k = 0; k < 12; k++) {
+    const sp = document.createElement('span');
+    sp.className = 'burst';
+    sp.textContent = k % 2 ? '✨' : '🌟';
+    const angle = (k / 12) * Math.PI * 2;
+    sp.style.setProperty('--dx', Math.cos(angle) * 14 + 'cqw');
+    sp.style.setProperty('--dy', Math.sin(angle) * 14 + 'cqw');
+    btn.appendChild(sp);
+    setTimeout(() => sp.remove(), 1200);
+  }
+}
+
+function toast(text, kind = '') {
   const t = document.createElement('div');
-  t.className = 'toast';
+  t.className = 'toast ' + kind;
   t.textContent = text;
   $('toasts').appendChild(t);
   setTimeout(() => t.remove(), 2600);
@@ -308,7 +353,7 @@ function confetti() {
 
 // ---------- Squishy Guide: every kind you can find ----------
 $('guide').innerHTML = Object.entries(SQUISHIES).map(([k, q]) =>
-  `<div class="kind">${drawSquishy(k, 0)}<span>${q.name}</span></div>`).join('');
+  `<div class="kind${k === 'golden' ? ' gold' : ''}">${drawSquishy(k, 0)}<span>${q.name}</span>${q.note ? `<small>${q.note}</small>` : ''}</div>`).join('');
 
 // ---------- Sound button ----------
 $('sound').onclick = () => {

@@ -42,3 +42,8 @@ export function clearedSound() {
 export function winSound() {
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.14, 0.35, { type: 'triangle', volume: 0.2 }));
 }
+// Magical twinkly sound for the golden squishy!
+export function goldenSound() {
+  [1047, 1319, 1568, 2093, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: 'sine', volume: 0.18 }));
+  [523, 784, 1047].forEach((f, i) => tone(f, 0.5 + i * 0.12, 0.6, { type: 'triangle', volume: 0.15 }));
+}

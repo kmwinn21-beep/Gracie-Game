@@ -3,7 +3,9 @@
 // To add a new kind: add an entry to SQUISHIES below.
 //   name:    shown in the Squishy Guide
 //   a:       used in "Gracie found a ___!"
-//   chance:  how often it hides (bigger = more often)
+//   chance:  how often it hides (bigger = more often; 0 = never by chance)
+//   points:  how many points it's worth (1 if not given)
+//   note:    extra words for the Squishy Guide
 //   colors:  pairs of [light, dark] colors it can come in
 //   draw:    makes the picture (a 100 x 100 drawing)
 
@@ -124,6 +126,25 @@ export const SQUISHIES = {
     },
   },
 };
+
+// One golden squishy hides somewhere in the whole tower each game.
+SQUISHIES.golden = {
+  name: 'Golden Squishy', a: 'the GOLDEN squishy', chance: 0, points: 5, note: 'super rare! worth 5',
+  colors: [['#fff3bf', '#f08c00']],
+  draw: color => {
+    const [id, defs] = shiny(color);
+    const sparkle = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3}Z" fill="#fff9db"/>`;
+    return svg(`${defs}
+      <ellipse cx="50" cy="60" rx="44" ry="37" fill="url(#${id})" stroke="#e67700" stroke-width="2"/>
+      <path d="M30 26 L34 8 L42 18 L50 4 L58 18 L66 8 L70 26 Z" fill="#fcc419" stroke="#e67700" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="50" cy="16" r="3" fill="#e03131"/><circle cx="38" cy="20" r="2.4" fill="#1c7ed6"/><circle cx="62" cy="20" r="2.4" fill="#2f9e44"/>
+      ${face(58)}
+      ${sparkle(12, 30, 7)}${sparkle(90, 40, 6)}${sparkle(86, 90, 5)}`);
+  },
+};
+
+// How many points a kind is worth.
+export const pointsFor = kind => SQUISHIES[kind]?.points || 1;
 
 // Picks a squishy kind, using each kind's "chance".
 export function randomKind() {

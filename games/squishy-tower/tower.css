@@ -140,3 +140,13 @@ button.small { font-size: 0.9rem; padding: 6px 12px; background: #4a6290; box-sh
 .kind svg { width: 44px; height: 44px; }
 .final li { flex-wrap: wrap; }
 .got { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+
+/* Golden squishy */
+.item.golden svg { filter: drop-shadow(0 0 2cqw #ffd43b); }
+.item.missed { opacity: 0.75; animation: jiggle 2.5s ease-in-out infinite; }
+.burst { position: absolute; left: 50%; top: 30%; font-size: 3.5cqw; pointer-events: none; animation: burst 1.1s ease-out forwards; }
+@keyframes burst { from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0; } }
+.toast.gold { background: linear-gradient(90deg, #ffe066, #fab005); color: #5c3c00; font-weight: bold; font-size: 1.25rem; }
+.kind.gold { background: linear-gradient(160deg, rgba(255, 224, 102, 0.45), rgba(250, 176, 5, 0.25)); box-shadow: 0 0 10px #ffd43b; }
+.kind small { font-size: 0.65rem; color: #ffe066; }
+.gold-note { color: #ffe066; }
