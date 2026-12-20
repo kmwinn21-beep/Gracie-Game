@@ -2,6 +2,12 @@
 // To add a game: make a new folder in games/ and add a line below.
 export const GAMES = [
   {
+    folder: 'squishy-unboxing',
+    title: 'Squishy Unboxing',
+    emoji: '🎁',
+    description: 'Take turns opening Needoh boxes and dumpling baskets. Find the Glittery Needoh or Golden Squishy to win 5 squishies!',
+  },
+  {
     folder: 'squishy-search',
     title: 'Squishy Search',
     emoji: '🔍',

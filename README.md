@@ -10,6 +10,7 @@ index.html          The arcade home page (shows every game in games.js)
 games.js            The list of games. Add one line per new game.
 games/<name>/       One folder per game
 games/squishy-search/ Squishy Search: 3D house, make a character, collect and trade squishies, Guess the Squishy room (by Gracie!)
+games/squishy-unboxing/ Squishy Unboxing: take turns opening boxes, find the Glittery Needoh or Golden Squishy to win (by Gracie!)
 games/squishy-tower/  Squishy Christmas Tower: find the Needohs and dumplings (by Gracie!)
 games/test-room/    Example game: grab the stars together (copy this to start a new game)
 shared/             Things every game can use
