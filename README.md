@@ -9,6 +9,7 @@ one person makes a room, friends join with the 4-letter room code.
 index.html          The arcade home page (shows every game in games.js)
 games.js            The list of games. Add one line per new game.
 games/<name>/       One folder per game
+games/squishy-tower/  Squishy Christmas Tower: find the Needohs and dumplings (by Gracie!)
 games/test-room/    Example game: grab the stars together (copy this to start a new game)
 shared/             Things every game can use
   multiplayer.js    Rooms, players, sending messages
