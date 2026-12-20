@@ -1,13 +1,14 @@
 # 🎮 Gracie's Arcade
 
-A home for all of Gracie's games. Every game can be played together online:
+A home for the family's games: the home page has a button for Gracie's, Isabel's and Ellie's games. Every game can be played together online:
 one person makes a room, friends join with the 4-letter room code.
 
 ## Folder map
 
 ```
 index.html          The arcade home page (shows every game in games.js)
-games.js            The list of games. Add one line per new game.
+games.js            The list of games and whose they are (owner: gracie / isabel / ellie).
+CLAUDE.md           Notes for Claude (always ask whose game a new game is)
 games/<name>/       One folder per game
 games/squishy-search/ Squishy Search: 3D house, make a character, collect and trade squishies, Guess the Squishy room (by Gracie!)
 games/squishy-unboxing/ Squishy Unboxing: take turns opening boxes, find the Glittery Needoh or Golden Squishy to win (by Gracie!)
@@ -64,7 +65,7 @@ A database can be added later for things like a high-score board.
 ## Making a new game
 
 1. Copy `games/test-room` to `games/<new-name>`.
-2. Add a line for it in `games.js`.
+2. Add an entry for it in `games.js`, with `owner` set to whose game it is.
 3. In the new game, call `showLobby({ game: '<new-name>', title: '...' })` and build from there.
 
 How the multiplayer kit works:
