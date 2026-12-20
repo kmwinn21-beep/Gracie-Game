@@ -9,6 +9,7 @@
 import { showLobby } from '../../shared/lobby.js';
 import { FLOORS } from './floors.js';
 import { SQUISHIES, randomKind, drawSquishy, pointsFor } from './squishies.js';
+import { randomSurprise, playSurprise, SURPRISES } from './surprises.js';
 import { squishSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from './sounds.js';
 
 const room = await showLobby({ game: 'squishy-tower', title: '🎄 Squishy Christmas Tower' });
@@ -26,11 +27,15 @@ function shuffle(list) {
   return a;
 }
 
-function makeFloor(theme) {
-  const hideIn = new Set(shuffle(theme.spots.map((_, i) => i)).slice(0, theme.hidden));
+function makeFloor(theme, f) {
+  const order = shuffle(theme.spots.map((_, i) => i));
+  const hideIn = new Set(order.slice(0, theme.hidden));
+  // 1 silly surprise per floor (2 on the top floor), in spots with no squishy.
+  const surpriseIn = new Set(order.slice(theme.hidden, theme.hidden + (f === FLOORS.length - 1 ? 2 : 1)));
   return {
     spots: theme.spots.map((s, i) => ({
       hidden: hideIn.has(i) ? randomKind() : null,
+      surprise: surpriseIn.has(i) ? randomSurprise() : null,
       color: Math.floor(Math.random() * 12),
       searched: false,
       by: null,
@@ -41,7 +46,7 @@ function makeFloor(theme) {
 // Hide the one golden squishy in an empty spot on a random floor.
 function hideGolden(floors) {
   const f = Math.floor(Math.random() * floors.length);
-  const empty = floors[f].spots.map((s, i) => (s.hidden ? -1 : i)).filter(i => i >= 0);
+  const empty = floors[f].spots.map((s, i) => (s.hidden || s.surprise ? -1 : i)).filter(i => i >= 0);
   floors[f].spots[empty[Math.floor(Math.random() * empty.length)]].golden = true;
   return floors;
 }
@@ -238,6 +243,9 @@ function updateSpots(old) {
           toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${who} found ${what}!`);
         }
       }
+    } else if (justNow && s.surprise) {
+      playSurprise(s.surprise, btn.closest('.floor'), btn);
+      toast(SURPRISES[s.surprise].message(FLOORS[f].spots[i].label));
     } else if (justNow && !kindOf(s)) {
       const puff = document.createElement('span');
       puff.className = 'puff';

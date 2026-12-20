@@ -47,3 +47,45 @@ export function goldenSound() {
   [1047, 1319, 1568, 2093, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.07, 0.4, { type: 'sine', volume: 0.18 }));
   [523, 784, 1047].forEach((f, i) => tone(f, 0.5 + i * 0.12, 0.6, { type: 'triangle', volume: 0.15 }));
 }
+
+// ---- Silly surprise sounds ----
+
+// A puff of "shhh" noise (for sneezes and splats).
+function noise(start, length, { volume = 0.3, freq = 1200 } = {}) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + start;
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), filter = a.createBiquadFilter(), gain = a.createGain();
+  src.buffer = buf;
+  filter.type = 'bandpass'; filter.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+  src.connect(filter).connect(gain).connect(a.destination);
+  src.start(t);
+}
+
+export function sneezeSound() {
+  tone(400, 0, 0.35, { endFreq: 900, volume: 0.12 });      // "ahh..."
+  noise(0.4, 0.35, { volume: 0.6, freq: 2500 });             // "CHOO!"
+}
+export function tootSound() {
+  [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].forEach((t, i) =>
+    tone(110 + (i % 2) * 25, t, 0.09, { type: 'sawtooth', endFreq: 80, volume: 0.15 }));
+}
+export function boingSound() {
+  tone(150, 0, 0.35, { endFreq: 600, volume: 0.25 });
+  tone(600, 0.35, 0.3, { endFreq: 200, volume: 0.2 });
+}
+export function splatSound() {
+  [0, 0.15, 0.3, 0.45].forEach(t => noise(t, 0.15, { volume: 0.5, freq: 600 }));
+}
+export function danceSound() {
+  [523, 659, 784, 659, 523, 659, 784, 1047, 784, 659, 784, 523].forEach((f, i) =>
+    tone(f, i * 0.15, 0.14, { type: 'square', volume: 0.08 }));
+}
+export function whoaSound() {
+  tone(300, 0, 0.6, { endFreq: 900, volume: 0.15 });
+  tone(900, 0.6, 0.6, { endFreq: 300, volume: 0.15 });
+}
