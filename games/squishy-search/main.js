@@ -265,6 +265,7 @@ const guessGame = setupGuessGame({
   room, W, toast: (t, k) => toast(t, k), pause,
   whereIs: id => id === room.me.id ? me : others.get(id)?.cur,
   onSquish: () => { W.guessBlob.scale.y = 0.45; },
+  onPrize: () => updateHud(),
 });
 $('panel').addEventListener('closed', () => pause(false));
 function openCollection() { pause(true); showCollection(); }
@@ -285,7 +286,7 @@ function openHelp() {
     <p>Walk around the house and <b>search</b> presents, jars, toy boxes and more to find squishies!</p>
     <p>✨ <b>Rare squishies</b> (glittery Needohs and squishy butter sticks) hide in tricky spots. You may need to jump on things!</p>
     <p>🎁 <b>Rainbow presents</b> have outfits inside. Find them all!</p>
-    <p>❓ Go to the <b>Guess the Squishy Room</b> (through the bedroom) with friends. Take turns giving clues and squishing a secret squishy. <b>CRUNCH!</b> Can they guess it?</p>
+    <p>❓ Go to the <b>Guess the Squishy Room</b> (through the bedroom) with friends. Take turns giving clues and squishing a secret squishy. <b>CRUNCH!</b> Guess it right and you win <b>2</b> of that squishy!</p>
     <div class="help-cols">
       <div><h3>💻 Computer</h3>
         <p><b>W A S D</b> or <b>arrow keys</b>: walk<br><b>Space</b>: jump<br><b>E</b>: search<br><b>Drag the mouse</b>: look around<br><b>Mouse wheel</b>: zoom</p>

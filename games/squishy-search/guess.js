@@ -5,13 +5,14 @@
 //   2. They give clues (picked from a list, so no typing) and SQUISH it.
 //      Every squish is a big CRUNCH that everyone in the room hears!
 //   3. Everyone else guesses which squishy it is. 3 tries each.
-// Right guess: +2 points for the guesser, +1 for the clue-giver.
+// Right guess: +2 points for the guesser, +1 for the clue-giver,
+// and the guesser WINS 2 of that squishy for their collection!
 //
 // The host keeps the score and the secret, so everyone sees the same game.
 
 import { bigCrunchSound, rightSound, wrongSound } from '../../shared/sounds.js';
 import { drawItem, kindName } from './items.js';
-import { save, ALL_KINDS, openPanel, closePanel } from './collection.js';
+import { save, ALL_KINDS, openPanel, closePanel, addItem, newItem } from './collection.js';
 
 // The clues a clue-giver can choose from, for each squishy.
 export const CLUES = {
@@ -33,7 +34,7 @@ const mystery = `<svg viewBox="0 0 100 100" class="mystery"><defs><radialGradien
   <ellipse cx="50" cy="56" rx="40" ry="36" fill="url(#mq)"/><ellipse cx="36" cy="40" rx="10" ry="6" fill="#fff" opacity="0.45"/>
   <text x="50" y="72" text-anchor="middle" font-size="48" font-weight="bold" fill="#fff" stroke="#5f3dc4" stroke-width="3">?</text></svg>`;
 
-export function setupGuessGame({ room, W, whereIs, toast, pause, onSquish }) {
+export function setupGuessGame({ room, W, whereIs, toast, pause, onSquish, onPrize }) {
   const R = W.guessRoom;
   const inRoom = p => p && p.x >= R.x0 && p.x <= R.x1 && p.z >= R.z0 && p.z <= R.z1;
   const name = id => (id === room.me.id ? 'You' : room.player(id)?.name || 'Someone');
@@ -92,7 +93,7 @@ export function setupGuessGame({ room, W, whereIs, toast, pause, onSquish }) {
         g.scores[from] = (g.scores[from] || 0) + 2;
         g.scores[g.turn] = (g.scores[g.turn] || 0) + 1;
       }
-      const said = { by: from, kind: d.kind, right };
+      const said = { by: from, kind: d.kind, right, color: right ? secret.color : 0 };
       room.send('g-said', said); onSaid(said);
     } else if (type === 'g-show' && g.phase === 'clue' && from === g.turn && secret) reveal();
     else return;
@@ -110,7 +111,14 @@ export function setupGuessGame({ room, W, whereIs, toast, pause, onSquish }) {
   room.on('g-said', d => { if (!room.isHost()) onSaid(d); });
   function onSaid(d) {
     if (!iAmIn() || !CLUES[d?.kind]) return;
-    if (d.right) { rightSound(); toast(d.by === room.me.id ? '✅ You got it! +2 points' : `✅ ${name(d.by)} guessed it!`, 'gold'); }
+    if (d.right && d.by === room.me.id) {
+      // You win 2 of that squishy!
+      const color = Math.abs(d.color | 0) % 12;
+      addItem(newItem(d.kind, color)); addItem(newItem(d.kind, color));
+      rightSound();
+      toast(`✅ You got it! You win 2 ${kindName(d.kind)} squishies! 🎉`, 'gold');
+      onPrize?.();
+    } else if (d.right) { rightSound(); toast(`✅ ${name(d.by)} guessed it and won 2 squishies!`, 'gold'); }
     else { wrongSound(); toast(`${name(d.by)} guessed ${kindName(d.kind)}… ❌ nope!`, 'small'); }
   }
 
@@ -187,7 +195,7 @@ export function setupGuessGame({ room, W, whereIs, toast, pause, onSquish }) {
       body = `<p><b>${esc(name(g.turn))}</b> has a secret squishy!</p>
         <div class="secret"><div class="squish-me">${mystery}</div>
           <ul class="clue-list">${g.clues.map(c => `<li>${esc(c)}</li>`).join('') || '<li class="small">Waiting for a clue…</li>'}</ul></div>
-        ${done ? '<p>✅ <b>You got it!</b> Wait for the others…</p>'
+        ${done ? '<p>✅ <b>You got it!</b> You won 2 squishies! 🎉</p>'
           : out ? '<p>😅 Out of tries! Wait for the answer…</p>'
           : `<button class="big" id="g-guess">🤔 Make a guess (${TRIES - (g.tries[room.me.id] || 0)} left)</button>`}`;
     } else if (g.phase === 'reveal') {
