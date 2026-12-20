@@ -16,6 +16,7 @@ import { createPlayer, createCamera, BODY } from './player.js';
 import { popSquishy, floatText, puff, sparkleBurst, jackInTheBox, rareMesh, outfitMesh, updateEffects, RARES, kindA } from './items.js';
 import { save, persist, newItem, addItem, showCollection, setupTrading, closePanel, panelOpen, openPanel, squishItemSound } from './collection.js';
 import { openWardrobe } from './wardrobe.js';
+import { setupGuessGame } from './guess.js';
 import { HIDDEN_PIECES, cleanLook } from './outfits.js';
 
 const $ = id => document.getElementById(id);
@@ -259,6 +260,12 @@ const touching = (p) => Math.hypot(p.x - me.x, p.z - me.z) < 0.75 && p.y > me.y 
 // ---------- Screens and buttons ----------
 const trading = setupTrading(room, (t) => toast(t));
 function pause(on) { controls.enabled = !on; if (on) controls.release(); }
+// Guess the Squishy room (Gracie's idea!)
+const guessGame = setupGuessGame({
+  room, W, toast: (t, k) => toast(t, k), pause,
+  whereIs: id => id === room.me.id ? me : others.get(id)?.cur,
+  onSquish: () => { W.guessBlob.scale.y = 0.45; },
+});
 $('panel').addEventListener('closed', () => pause(false));
 function openCollection() { pause(true); showCollection(); }
 function openTrade() { pause(true); trading.open(); }
@@ -278,6 +285,7 @@ function openHelp() {
     <p>Walk around the house and <b>search</b> presents, jars, toy boxes and more to find squishies!</p>
     <p>✨ <b>Rare squishies</b> (glittery Needohs and squishy butter sticks) hide in tricky spots. You may need to jump on things!</p>
     <p>🎁 <b>Rainbow presents</b> have outfits inside. Find them all!</p>
+    <p>❓ Go to the <b>Guess the Squishy Room</b> (through the bedroom) with friends. Take turns giving clues and squishing a secret squishy. <b>CRUNCH!</b> Can they guess it?</p>
     <div class="help-cols">
       <div><h3>💻 Computer</h3>
         <p><b>W A S D</b> or <b>arrow keys</b>: walk<br><b>Space</b>: jump<br><b>E</b>: search<br><b>Drag the mouse</b>: look around<br><b>Mouse wheel</b>: zoom</p>
@@ -418,4 +426,4 @@ sendLook();
 hostTick();
 
 // For testing: lets an automated test peek at the game.
-window.__game = { me, world: () => world, W, cam, save };
+window.__game = { me, world: () => world, W, cam, save, guess: guessGame, others, room };

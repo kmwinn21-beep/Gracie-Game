@@ -124,3 +124,11 @@ export function emptySound() {
 export function tradeSound() {
   [523, 784, 659, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, { type: 'triangle', volume: 0.18 }));
 }
+// A BIG crunchy squish for Guess the Squishy (Gracie's idea!).
+export function bigCrunchSound() {
+  for (let k = 0; k < 26; k++) noise(k * 0.016 + Math.random() * 0.012, 0.035, { volume: 0.45, freq: 2000 + Math.random() * 5000 });
+  tone(160, 0, 0.3, { endFreq: 70, volume: 0.25 });
+}
+// Right / wrong guess sounds.
+export function rightSound() { [659, 880, 1319].forEach((f, i) => tone(f, i * 0.09, 0.25, { type: 'triangle', volume: 0.2 })); }
+export function wrongSound() { tone(300, 0, 0.18, { type: 'square', endFreq: 200, volume: 0.08 }); tone(200, 0.18, 0.25, { type: 'square', endFreq: 140, volume: 0.08 }); }

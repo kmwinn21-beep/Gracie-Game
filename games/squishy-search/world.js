@@ -2,7 +2,7 @@
 //
 // Map (looking from above, north is up):
 //
-//              [ Star Bedroom ]
+//              [ Star Bedroom ][ Guess Room ]
 //   [ Kitchen ][ Living Room ][ Toy Workshop ]
 //              [ Snowy Backyard ]
 //
@@ -156,7 +156,10 @@ export function buildWorld(scene) {
   room({ name: "Santa's Toy Workshop", x0: 6, x1: 16, z0: -5, z1: 5, wall: '#4659a8', floorMat: woodFloor('#a8743f', 5, 5),
     doors: [{ side: 'W', at: 0 }] });
   room({ name: 'Star Bedroom', x0: -6, x1: 6, z0: -15, z1: -5, wall: '#6f35a0', floorMat: woodFloor('#c9a25a', 6, 5),
-    doors: [{ side: 'S', at: 0 }] });
+    doors: [{ side: 'S', at: 0 }, { side: 'E', at: -9 }] });
+  room({ name: 'Guess the Squishy Room', x0: 6, x1: 16, z0: -15, z1: -5, wall: '#d6336c', floorMat: tileFloor('#ffe066', '#ffd8a8', 5, 5),
+    doors: [{ side: 'W', at: -9 }] });
+  W.guessRoom = { x0: 6, x1: 16, z0: -15, z1: -5 };
   W.rooms.push({ name: 'Snowy Backyard', x0: -12, x1: 12, z0: 5, z1: 17 });
 
   // ---------- Outside: snow, sky, fence ----------
@@ -470,6 +473,52 @@ export function buildWorld(scene) {
       ball(x, 2.7, z, 0.18, '#fff3bf', { m: { emissive: '#ffd43b' } });
       const l = new THREE.PointLight('#ffd8a8', 10, 12, 1.5); l.position.set(x, 2.6, z); scene.add(l);
     }
+  }
+
+  // ================= GUESS THE SQUISHY ROOM (Gracie's idea!) =================
+  {
+    const cx = 11, cz = -10;
+    // a big round rug where everyone sits to play
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.03, 40), mat('#7048e8'));
+    rug.position.set(cx, 0.015, cz); scene.add(rug);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, 0.07, 6, 48), mat('#fff3bf', { emissive: '#ffd43b' }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(cx, 0.05, cz); scene.add(ring);
+    // a giant mystery squishy floating in the middle
+    const q = new THREE.Group();
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(0.6, 20, 14), mat('#cc5de8', { emissive: '#5f3dc4' }));
+    q.add(blob);
+    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(128, 128, g => {
+      g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 10; g.strokeStyle = '#5f3dc4'; g.strokeText('?', 64, 70); g.fillStyle = '#fff'; g.fillText('?', 64, 70);
+    }), depthTest: false }));
+    mark.scale.set(0.9, 0.9, 1); q.add(mark);
+    q.position.set(cx, 2.1, cz); scene.add(q);
+    W.guessBlob = blob;
+    W.animated.push(t => {
+      q.position.y = 2.1 + Math.sin(t * 2) * 0.12;
+      blob.scale.y += (1 - blob.scale.y) * 0.15; blob.scale.x = blob.scale.z = 1 + (1 - blob.scale.y) * 0.6;
+    });
+    // sign on the north wall
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.1), new THREE.MeshBasicMaterial({ map: tex(512, 112, (g, w, h) => {
+      g.fillStyle = '#fff0f6'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#d6336c'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
+      g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#862e9c';
+      g.fillText('❓ Guess the Squishy! ❓', w / 2, h / 2 + 3);
+    }) }));
+    sign.position.set(cx, 2.4, -14.82); scene.add(sign);
+    // beanbags around the rug
+    const bagColors = ['#ff6b6b', '#4dabf7', '#51cf66', '#ffd43b', '#f783ac', '#9775fa'];
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + 0.5, x = cx + Math.cos(a) * 4, z = cz + Math.sin(a) * 3.6;
+      const bag = ball(x, 0.3, z, 0.55, bagColors[k]); bag.scale.set(1, 0.6, 1);
+      solid(x - 0.4, x + 0.4, 0, 0.45, z - 0.4, z + 0.4);
+    }
+    container('g-beanbag', 'squishy beanbag', cx + Math.cos(0.5) * 4, 0.6, cz + Math.sin(0.5) * 3.6);
+    // a shelf of prizes
+    B(14.9, 15.85, 0, 1.6, -7.5, -6.0, '#f8f9fa');
+    for (const [y, c] of [[1.6, '#ffd43b'], [0.9, '#ff8787']]) B(14.95, 15.8, y - 0.05, y, -7.45, -6.05, c, { solid: false });
+    container('g-prizes', 'prize shelf', 15.2, 1.7, -6.75);
+    lightsAlong(6.3, -14.7, 15.7, -14.7, 3.0);
   }
 
   // ---------- Where the hidden outfits are ----------
