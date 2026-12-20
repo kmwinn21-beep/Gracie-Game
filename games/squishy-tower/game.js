@@ -125,65 +125,91 @@ room.onPlayers(() => {
 
 function render(old) {
   if (!state) return;
-  const isNewGame = old && old.game !== state.game;
-  if (state.floor !== shownFloor || isNewGame) drawFloor();
+  const isNewGame = !old || old.game !== state.game;
+  if (isNewGame) drawTower();
+  updateFloors();
   updateSpots(isNewGame ? null : old);
   renderScores();
   renderMap();
   renderOverlay(old);
+  if (state.floor !== shownFloor) {
+    shownFloor = state.floor;
+    // Slide the view up (or to) the floor we're playing on.
+    setTimeout(() => floorEl(state.floor).scrollIntoView({ behavior: isNewGame ? 'auto' : 'smooth', block: 'center' }), isNewGame ? 0 : 50);
+  }
 }
 
-function drawFloor() {
-  shownFloor = state.floor;
-  const theme = FLOORS[state.floor];
-  const snow = Array.from({ length: 7 }, (_, k) =>
-    `<i style="left:${k * 14 + 4}%;animation-delay:-${(k * 0.57).toFixed(2)}s">❄</i>`).join('');
-  $('room').innerHTML = `
-    <div class="wall" style="background:${theme.wall}"></div>
-    <div class="floorboards" style="background:${theme.floor}"></div>
-    <div class="window">${snow}</div>
-    <div class="garland">${'🔴🟢🟡'.repeat(14)}</div>
-    <div class="room-name">Floor ${state.floor + 1}: ${theme.name}</div>
-    ${theme.spots.map((s, i) => `
-      <button class="spot" data-i="${i}" style="left:${s.x}%;top:${s.y}%;font-size:${(8 * (s.size || 1)).toFixed(1)}cqw" aria-label="Search the ${s.label}">
-        <span class="deco">${s.emoji}</span>
-      </button>`).join('')}`;
-  $('room').querySelectorAll('.spot').forEach(btn => btn.addEventListener('pointerdown', onTap));
+const floorEl = f => document.querySelector(`.floor[data-f="${f}"]`);
+
+// Draw the whole tower once: roof on top, floors stacked, front door at the bottom.
+function drawTower() {
+  shownFloor = -1;
+  const floors = FLOORS.map((theme, f) => {
+    const snow = Array.from({ length: 7 }, (_, k) =>
+      `<i style="left:${k * 14 + 4}%;animation-delay:-${(k * 0.57 + f).toFixed(2)}s">❄</i>`).join('');
+    return `
+      <div class="floor" data-f="${f}">
+        <div class="wall" style="background:${theme.wall}"></div>
+        <div class="floorboards" style="background:${theme.floor}"></div>
+        <div class="window">${snow}</div>
+        <div class="garland">${'🔴🟢🟡'.repeat(14)}</div>
+        <div class="room-name">Floor ${f + 1}: ${theme.name}</div>
+        ${theme.spots.map((s, i) => `
+          <button class="spot" data-f="${f}" data-i="${i}" style="left:${s.x}%;top:${s.y}%;font-size:${(8 * (s.size || 1)).toFixed(1)}cqw" aria-label="Search the ${s.label}">
+            <span class="deco">${s.emoji}</span>
+          </button>`).join('')}
+        <div class="lock"><span>🔒</span>Floor ${f + 1}</div>
+      </div>`;
+  });
+  $('tower').innerHTML = `
+    <div class="roof"><div class="topper">⭐</div><div class="roof-shape"></div></div>
+    <div class="walls">${floors.reverse().join('<div class="ledge"></div>')}</div>
+    <div class="base"><div class="door">🚪</div><div class="sign">Squishy Christmas Tower</div></div>
+    <div class="snowbank"></div>`;
+  $('tower').querySelectorAll('.spot').forEach(btn => btn.addEventListener('pointerdown', onTap));
+}
+
+// Floors above us are locked and dark; floors below are finished and lit.
+function updateFloors() {
+  document.querySelectorAll('.floor').forEach(el => {
+    const f = Number(el.dataset.f);
+    el.classList.toggle('locked', f > state.floor);
+    el.classList.toggle('current', f === state.floor);
+    el.classList.toggle('done', f < state.floor || (f === state.floor && state.phase !== 'play'));
+  });
 }
 
 function onTap(e) {
   e.preventDefault();
   const btn = e.currentTarget;
-  const i = Number(btn.dataset.i);
+  const f = Number(btn.dataset.f), i = Number(btn.dataset.i);
+  if (!state || f > state.floor) return; // locked floor
   // Squish whatever was tapped, right away, even before the host answers.
   const item = btn.querySelector('.item');
   const target = item || btn.querySelector('.deco');
   target.classList.remove('squish'); void target.offsetWidth; target.classList.add('squish');
   squishSound();
-  if (!state || state.phase !== 'play') return;
-  const spot = state.floors[state.floor].spots[i];
-  if (spot.searched) return;
-  if (room.isHost()) search(state.floor, i, room.me.id);
-  else room.send('search', { floor: state.floor, i });
+  if (state.phase !== 'play' || f !== state.floor) return;
+  if (state.floors[f].spots[i].searched) return;
+  if (room.isHost()) search(f, i, room.me.id);
+  else room.send('search', { floor: f, i });
 }
 
 function updateSpots(old) {
-  const spots = state.floors[state.floor].spots;
-  const oldSpots = old && old.floor === state.floor ? old.floors[state.floor].spots : null;
-  $('room').querySelectorAll('.spot').forEach(btn => {
-    const i = Number(btn.dataset.i);
-    const s = spots[i];
+  document.querySelectorAll('.spot').forEach(btn => {
+    const f = Number(btn.dataset.f), i = Number(btn.dataset.i);
+    const s = state.floors[f].spots[i];
     btn.classList.toggle('searched', s.searched);
     btn.classList.toggle('has-item', Boolean(s.hidden && s.searched));
-    btn.classList.toggle('hint', state.hint === i);
-    const justNow = oldSpots && !oldSpots[i].searched && s.searched;
+    btn.classList.toggle('hint', f === state.floor && state.hint === i);
+    const justNow = old && !old.floors[f].spots[i].searched && s.searched;
     if (s.searched && s.hidden && !btn.querySelector('.item')) {
       const p = room.player(s.by);
       const el = document.createElement('div');
       el.className = 'item';
       el.innerHTML = (s.hidden === 'needoh' ? needohSVG(NEEDOH_COLORS[s.color]) : dumplingSVG()) +
         (p ? `<span class="tag" style="background:${p.color}">${p.name}</span>` : '');
-      if (!justNow) el.style.animation = 'none';
+      if (!justNow) el.style.animationDelay = '-1s, 0s'; // already found: no pop
       btn.appendChild(el);
       if (justNow) {
         foundSound();
@@ -221,6 +247,7 @@ function renderOverlay(old) {
   const ov = $('overlay');
   const changed = !old || old.phase !== state.phase || old.game !== state.game;
   if (!changed) return;
+  ov.classList.toggle('see-through', state.phase === 'cleared'); // so you can watch the tower go up
   if (state.phase === 'cleared') {
     ov.hidden = false;
     const last = state.floor === FLOORS.length - 1;
