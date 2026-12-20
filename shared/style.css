@@ -55,3 +55,21 @@ a { color: #ffd43b; }
 .players li { font-size: 1.2rem; margin: 6px 0; display: flex; align-items: center; gap: 10px; }
 .dot { width: 20px; height: 20px; border-radius: 50%; display: inline-block; }
 .back { display: inline-block; margin-top: 12px; }
+
+/* ---------- "Who's playing" panel (on every game) ---------- */
+#players-panel {
+  position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 7;
+  background: rgba(20, 10, 50, 0.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 16px; padding: 6px 8px;
+  color: #fff; font-size: 0.9rem; max-width: 190px;
+  pointer-events: none; /* taps go through to the game, except the button */
+}
+#players-panel .pp-head { pointer-events: auto; background: none; box-shadow: none; padding: 2px 4px; font-size: 0.9rem; color: #fff; }
+#players-panel ul { list-style: none; margin: 4px 0 0; padding: 0; }
+#players-panel li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 10px; }
+#players-panel li.off { opacity: 0.55; }
+#players-panel li.new { animation: pp-new 1.6s ease-out; }
+@keyframes pp-new { 0%, 40% { background: rgba(255, 212, 59, 0.6); } 100% { background: none; } }
+#players-panel .pp-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#players-panel .pp-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#players-panel .pp-status { font-size: 0.7rem; }

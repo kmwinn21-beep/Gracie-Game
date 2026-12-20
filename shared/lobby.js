@@ -4,6 +4,7 @@
 //   // ...everyone has pressed Start, the game begins!
 
 import { joinRoom, makeRoomCode, cleanCode, isOnline } from './multiplayer.js';
+import { showPlayersPanel } from './players-panel.js';
 
 export function showLobby({ game, title }) {
   return new Promise(resolve => {
@@ -48,6 +49,7 @@ export function showLobby({ game, title }) {
         if (started) return;
         started = true;
         box.remove();
+        showPlayersPanel(room); // the see-through "who's playing" box
         resolve(room);
       };
       // Someone who arrives after Start asks "started?" and the host answers, so nobody gets stuck.

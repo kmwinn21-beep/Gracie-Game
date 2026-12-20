@@ -17,6 +17,7 @@ games/test-room/    Example game: grab the stars together (copy this to start a 
 shared/             Things every game can use
   multiplayer.js    Rooms, players, sending messages
   lobby.js          The "nickname / make room / join room" screen
+  players-panel.js  See-through "who's playing" box the lobby adds to every game
   style.css         The arcade look
   config.js         Supabase settings for online play
   squishies.js      Squishy kinds and their pictures (used by both squishy games)
