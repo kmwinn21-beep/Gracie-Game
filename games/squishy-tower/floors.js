@@ -5,15 +5,6 @@
 //   spots:  the things you can search. x and y are where they go (0-100),
 //           size makes it bigger (1 is normal), label is read out by screen readers.
 
-export const NEEDOH_COLORS = [
-  ['#ffc9de', '#e64980'], // pink
-  ['#a5d8ff', '#1c7ed6'], // blue
-  ['#b2f2bb', '#2f9e44'], // green
-  ['#d0bfff', '#7048e8'], // purple
-  ['#ffec99', '#f59f00'], // yellow
-  ['#ffd8a8', '#e8590c'], // orange
-];
-
 export const FLOORS = [
   {
     name: 'Cozy Living Room',

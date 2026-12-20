@@ -1,14 +1,14 @@
 // Squishy Christmas Tower: a game idea by Gracie!
 // Climb a 5-floor Christmas tower with your family and friends.
-// Tap things to find the Needohs and dumpling squishies hiding on each floor.
+// Tap things to find the Needohs, dumplings and other squishies hiding on each floor.
 //
 // How playing together works: the host keeps the "state" of the game
 // (which floor, what's hiding where, who found what) and sends it to everyone.
 // Other players send "search" messages to the host when they tap something.
 
 import { showLobby } from '../../shared/lobby.js';
-import { FLOORS, NEEDOH_COLORS } from './floors.js';
-import { needohSVG, dumplingSVG } from './squishies.js';
+import { FLOORS } from './floors.js';
+import { SQUISHIES, randomKind, drawSquishy, needohSVG } from './squishies.js';
 import { squishSound, foundSound, clearedSound, winSound, setSound, soundOn } from './sounds.js';
 
 const room = await showLobby({ game: 'squishy-tower', title: '🎄 Squishy Christmas Tower' });
@@ -30,8 +30,8 @@ function makeFloor(theme) {
   const hideIn = new Set(shuffle(theme.spots.map((_, i) => i)).slice(0, theme.hidden));
   return {
     spots: theme.spots.map((s, i) => ({
-      hidden: hideIn.has(i) ? (Math.random() < 0.5 ? 'needoh' : 'dumpling') : null,
-      color: Math.floor(Math.random() * NEEDOH_COLORS.length),
+      hidden: hideIn.has(i) ? randomKind() : null,
+      color: Math.floor(Math.random() * 12),
       searched: false,
       by: null,
     })),
@@ -44,7 +44,7 @@ function newGame() {
     game: Date.now(),             // tells everyone this is a brand new game
     floor: 0,
     floors: FLOORS.map(makeFloor),
-    scores: {},                   // playerId -> { needoh, dumpling }
+    scores: {},                   // playerId -> { needoh: 2, kitty: 1, ... }
     phase: 'play',                // 'play' | 'cleared' | 'won'
     hint: null,
     lastFind: Date.now(),
@@ -66,8 +66,8 @@ function search(floor, i, by) {
     spot.searched = true;
     spot.by = by;
     if (spot.hidden) {
-      const s = (state.scores[by] ||= { needoh: 0, dumpling: 0 });
-      s[spot.hidden]++;
+      const s = (state.scores[by] ||= {});
+      s[spot.hidden] = (s[spot.hidden] || 0) + 1;
       state.lastFind = Date.now();
       if (state.hint === i) state.hint = null;
       const left = state.floors[floor].spots.filter(s => s.hidden && !s.searched).length;
@@ -207,13 +207,13 @@ function updateSpots(old) {
       const p = room.player(s.by);
       const el = document.createElement('div');
       el.className = 'item';
-      el.innerHTML = (s.hidden === 'needoh' ? needohSVG(NEEDOH_COLORS[s.color]) : dumplingSVG()) +
+      el.innerHTML = drawSquishy(s.hidden, s.color) +
         (p ? `<span class="tag" style="background:${p.color}">${p.name}</span>` : '');
       if (!justNow) el.style.animationDelay = '-1s, 0s'; // already found: no pop
       btn.appendChild(el);
       if (justNow) {
         foundSound();
-        const what = s.hidden === 'needoh' ? 'a Needoh' : 'a dumpling';
+        const what = SQUISHIES[s.hidden]?.a || 'a squishy';
         toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${p ? p.name : 'Someone'} found ${what}!`);
       }
     } else if (justNow && !s.hidden) {
@@ -229,9 +229,8 @@ function updateSpots(old) {
 function renderScores() {
   if (!state) return;
   $('scores').innerHTML = room.players.map(p => {
-    const s = state.scores[p.id] || { needoh: 0, dumpling: 0 };
     return `<div class="score"><span class="dot" style="background:${p.color}"></span>${p.name}
-      ${needohSVG(NEEDOH_COLORS[0])} ${s.needoh} ${dumplingSVG()} ${s.dumpling}</div>`;
+      ${drawSquishy('needoh')} ${total(p)}</div>`;
   }).join('');
 }
 
@@ -263,9 +262,10 @@ function renderOverlay(old) {
         <div class="big-squishy">${needohSVG(['#fff3bf', '#f59f00'])}</div>
         <p>Your team found <b>${team}</b> squishies!</p>
         <ul class="final">${ranked.map(p => {
-          const s = state.scores[p.id] || { needoh: 0, dumpling: 0 };
-          return `<li><span class="dot" style="background:${p.color}"></span>${p.name}:
-            ${needohSVG(NEEDOH_COLORS[1])} ${s.needoh} ${dumplingSVG()} ${s.dumpling}</li>`;
+          const s = state.scores[p.id] || {};
+          const found = Object.keys(SQUISHIES).filter(k => s[k])
+            .map(k => `<span class="got">${drawSquishy(k, 1)}${s[k]}</span>`).join('') || 'no squishies this time';
+          return `<li><span class="dot" style="background:${p.color}"></span><b>${p.name}</b> ${found}</li>`;
         }).join('')}</ul>
         ${room.isHost() ? '<button id="again" class="big">Play again! 🔁</button>' : '<p>The host can start a new game.</p>'}
         <a href="../../" class="back">← Back to the arcade</a>
@@ -281,7 +281,7 @@ function renderOverlay(old) {
 
 function total(p) {
   const s = state.scores[p.id];
-  return s ? s.needoh + s.dumpling : 0;
+  return s ? Object.values(s).reduce((a, b) => a + b, 0) : 0;
 }
 
 function toast(text) {
@@ -305,6 +305,10 @@ function confetti() {
     setTimeout(() => c.remove(), 6000);
   }
 }
+
+// ---------- Squishy Guide: every kind you can find ----------
+$('guide').innerHTML = Object.entries(SQUISHIES).map(([k, q]) =>
+  `<div class="kind">${drawSquishy(k, 0)}<span>${q.name}</span></div>`).join('');
 
 // ---------- Sound button ----------
 $('sound').onclick = () => {
