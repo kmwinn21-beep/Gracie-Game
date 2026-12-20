@@ -1,0 +1,67 @@
+# 🎮 Gracie's Arcade
+
+A home for all of Gracie's games. Every game can be played together online:
+one person makes a room, friends join with the 4-letter room code.
+
+## Folder map
+
+```
+index.html          The arcade home page (shows every game in games.js)
+games.js            The list of games. Add one line per new game.
+games/<name>/       One folder per game
+games/test-room/    Example game: grab the stars together (copy this to start a new game)
+shared/             Things every game can use
+  multiplayer.js    Rooms, players, sending messages
+  lobby.js          The "nickname / make room / join room" screen
+  style.css         The arcade look
+  config.js         Supabase settings for online play
+```
+
+## Play it on this computer
+
+Games use JavaScript modules, so open them through a small web server rather than double-clicking:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Without Supabase set up, games run in **practice mode**:
+multiplayer works between tabs in the same browser (open two tabs to test).
+
+## Turn on online play (one-time, for a grown-up)
+
+1. Make a free account at supabase.com and create a new project.
+2. In the project, go to **Project Settings → API** and copy the **Project URL** and the **anon / publishable key**.
+3. Paste them into `shared/config.js`. The anon key is meant to be public, so it's fine in the code.
+   Never put the `service_role` / secret key here.
+4. Put the site online (for example Vercel or GitHub Pages: it's just static files, no build step).
+
+Note: free Supabase projects pause after about a week with no use. Un-pause it from the Supabase dashboard.
+
+No database tables are needed for playing together: it uses Supabase Realtime only.
+A database can be added later for things like a high-score board.
+
+## Safety choices
+
+- Private room codes only, no public list of rooms.
+- Nicknames only (letters and numbers, 12 characters max). No accounts, no chat.
+- Up to 8 players per room.
+
+## Making a new game
+
+1. Copy `games/test-room` to `games/<new-name>`.
+2. Add a line for it in `games.js`.
+3. In the new game, call `showLobby({ game: '<new-name>', title: '...' })` and build from there.
+
+How the multiplayer kit works:
+
+```js
+const room = await showLobby({ game: 'my-game', title: 'My Game' });
+room.send('move', { x, y });               // tell everyone else something
+room.on('move', (data, fromId) => { });    // hear what others send
+room.onPlayers(players => { });            // who's here: [{ id, name, color }]
+room.isHost();                             // first player in the room is the host
+```
+
+Tip: let the **host** decide shared things (where the star is, the score) and send them to everyone,
+so all players see the same game.

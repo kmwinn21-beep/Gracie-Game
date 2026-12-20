@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gracie's Arcade</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: 32px 16px; text-align: center; }
+    .title { font-size: 3rem; text-shadow: 0 4px 0 #b83275; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-top: 24px; }
+    .game {
+      display: block; text-decoration: none; color: #fff;
+      background: #3d2a7a; border-radius: 24px; padding: 24px;
+      box-shadow: 0 6px 0 #22164a; transition: transform 0.15s;
+    }
+    .game:hover { transform: translateY(-4px) rotate(-1deg); }
+    .emoji { font-size: 4rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="title">🎮 Gracie's Arcade 🎮</h1>
+    <p>Pick a game and play with your friends!</p>
+    <div class="grid" id="games"></div>
+  </main>
+  <script type="module">
+    import { GAMES } from './games.js';
+    document.getElementById('games').innerHTML = GAMES.map(g => `
+      <a class="game" href="games/${g.folder}/">
+        <div class="emoji">${g.emoji}</div>
+        <h2>${g.title}</h2>
+        <p>${g.description}</p>
+      </a>`).join('');
+  </script>
+</body>
+</html>

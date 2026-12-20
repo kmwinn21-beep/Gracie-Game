@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Room</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+  <style>
+    body { display: flex; flex-direction: column; align-items: center; padding: 12px; }
+    canvas { background: #1b1040; border-radius: 20px; width: min(96vw, 800px); touch-action: none; }
+    #scores { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin: 10px; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test Room</h1>
+  <div id="scores"></div>
+  <canvas id="game" width="800" height="500"></canvas>
+  <p>Move with the arrow keys, or tap where you want to go. Grab the ⭐!</p>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
