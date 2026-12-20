@@ -198,3 +198,23 @@ button.small { font-size: 0.9rem; padding: 6px 12px; background: #4a6290; box-sh
 @keyframes note { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-40cqw) rotate(30deg); opacity: 0; } }
 .floor.flip { animation: flip 2.6s ease-in-out; }
 @keyframes flip { 0% { transform: perspective(1200px) rotateX(0); } 25%, 70% { transform: perspective(1200px) rotateX(180deg); } 100% { transform: perspective(1200px) rotateX(360deg); } }
+
+/* Gracie's jack-in-the-box squishy */
+.jack {
+  position: absolute; left: 50%; bottom: 0; width: 46cqw; z-index: 4; pointer-events: none;
+  transform-origin: 50% 100%; animation: jack 2.4s ease-out forwards;
+}
+.jack svg { width: 100%; height: auto; display: block; }
+@keyframes jack {
+  0% { transform: translateX(-50%) scale(0.05); opacity: 1; }
+  7% { transform: translateX(-50%) scale(1.25); }
+  13% { transform: translateX(-50%) scale(0.9, 1.1); }
+  20% { transform: translateX(-50%) scale(1.05, 0.95); }
+  30% { transform: translateX(-50%) rotate(-6deg); }
+  42% { transform: translateX(-50%) rotate(6deg); }
+  54% { transform: translateX(-50%) rotate(-4deg); }
+  66%, 82% { transform: translateX(-50%) rotate(0) scale(1); opacity: 1; }
+  100% { transform: translateX(-50%) scale(0.05); opacity: 0; }
+}
+.flash { position: absolute; inset: 0; background: #fff; z-index: 3; pointer-events: none; animation: flash 0.5s ease-out forwards; }
+@keyframes flash { from { opacity: 0.9; } to { opacity: 0; } }

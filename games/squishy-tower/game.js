@@ -51,6 +51,13 @@ function hideGolden(floors) {
   return floors;
 }
 
+// Gracie's rule: every game has at least one jack-in-the-box squishy.
+function addJack(floors) {
+  const all = floors.flatMap(fl => fl.spots.filter(s => s.surprise));
+  if (!all.some(s => s.surprise === 'jack')) all[Math.floor(Math.random() * all.length)].surprise = 'jack';
+  return floors;
+}
+
 // What's in a spot: 'golden', a kind like 'needoh', or null for nothing.
 const kindOf = spot => (spot.golden ? 'golden' : spot.hidden);
 
@@ -59,7 +66,7 @@ function newGame() {
   setState({
     game: Date.now(),             // tells everyone this is a brand new game
     floor: 0,
-    floors: hideGolden(FLOORS.map(makeFloor)),
+    floors: hideGolden(addJack(FLOORS.map(makeFloor))),
     scores: {},                   // playerId -> { needoh: 2, kitty: 1, ... }
     phase: 'play',                // 'play' | 'cleared' | 'won'
     hint: null,

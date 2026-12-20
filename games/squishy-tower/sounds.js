@@ -89,3 +89,9 @@ export function whoaSound() {
   tone(300, 0, 0.6, { endFreq: 900, volume: 0.15 });
   tone(900, 0.6, 0.6, { endFreq: 300, volume: 0.15 });
 }
+// Jack-in-the-box: a sudden POP, a "BOO!" and a wobbly spring.
+export function jackSound() {
+  noise(0, 0.12, { volume: 0.7, freq: 900 });                              // POP!
+  [196, 247, 294].forEach(f => tone(f, 0.02, 0.45, { type: 'sawtooth', volume: 0.12 })); // BOO chord
+  [0.45, 0.6, 0.75, 0.9].forEach((t, i) => tone(500 - i * 60, t, 0.14, { endFreq: 250 - i * 30, volume: 0.15 })); // boing-oing-oing
+}
