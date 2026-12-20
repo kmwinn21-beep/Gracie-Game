@@ -7,7 +7,7 @@
 //   sound:   which silly sound to play (see sounds.js)
 //   play:    what happens on the screen
 
-import { sneezeSound, tootSound, boingSound, splatSound, danceSound, whoaSound, jackSound } from './sounds.js';
+import { sneezeSound, tootSound, boingSound, splatSound, danceSound, whoaSound, jackSound } from '../../shared/sounds.js';
 
 // Adds a short-lived element, then removes it.
 function add(parent, className, text, ms, style = {}) {

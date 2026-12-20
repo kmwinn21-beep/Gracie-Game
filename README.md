@@ -9,6 +9,7 @@ one person makes a room, friends join with the 4-letter room code.
 index.html          The arcade home page (shows every game in games.js)
 games.js            The list of games. Add one line per new game.
 games/<name>/       One folder per game
+games/squishy-search/ Squishy Search: 3D house, make a character, collect and trade squishies (by Gracie!)
 games/squishy-tower/  Squishy Christmas Tower: find the Needohs and dumplings (by Gracie!)
 games/test-room/    Example game: grab the stars together (copy this to start a new game)
 shared/             Things every game can use
@@ -16,6 +17,9 @@ shared/             Things every game can use
   lobby.js          The "nickname / make room / join room" screen
   style.css         The arcade look
   config.js         Supabase settings for online play
+  squishies.js      Squishy kinds and their pictures (used by both squishy games)
+  sounds.js         Squish, boing, crunch and other sound effects
+  vendor/three/     Three.js (the 3D engine), saved here so no download is needed
 ```
 
 ## Play it on this computer
@@ -29,7 +33,15 @@ python3 -m http.server 8000
 Then open http://localhost:8000. Without Supabase set up, games run in **practice mode**:
 multiplayer works between tabs in the same browser (open two tabs to test).
 
+Handy URL extras:
+- `?practice` forces practice mode even though Supabase is set up (good for testing offline).
+- `?profile=sam` (Squishy Search) keeps a separate character and collection, so two tabs can be two players.
+
+Squishy Search saves each player's character, collection and outfits on their own device (browser storage).
+
 ## Turn on online play (one-time, for a grown-up)
+
+✅ Done: `shared/config.js` has the family's Supabase project. These steps are kept for reference.
 
 1. Make a free account at supabase.com and create a new project.
 2. In the project, go to **Project Settings → API** and copy the **Project URL** and the **anon / publishable key**.

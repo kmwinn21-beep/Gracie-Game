@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Squishy Search</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+  <link rel="stylesheet" href="search.css">
+  <script type="importmap">
+    { "imports": { "three": "../../shared/vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Top bar -->
+  <div id="hud">
+    <div class="hud-left">
+      <span class="pill">🎒 <b id="count">0</b> &nbsp;✨ <b id="rare-count">0</b></span>
+      <span class="pill">Room <b id="room-code"></b></span>
+      <span class="pill players" id="players"></span>
+    </div>
+    <div class="hud-right">
+      <button id="b-collection" title="Collection (C)">🎒</button>
+      <button id="b-trade" title="Trade (T)">🤝</button>
+      <button id="b-wardrobe" title="Outfits (O)">👕</button>
+      <button id="b-help" title="Help (H)">❓</button>
+      <button id="b-sound" title="Sound">🔊</button>
+    </div>
+  </div>
+  <div id="room-name"></div>
+  <div id="prompt" hidden></div>
+  <div id="toasts"></div>
+
+  <!-- Phone / iPad controls -->
+  <div class="joy" id="joy-left"><div class="knob"></div></div>
+  <div class="joy" id="joy-right"><div class="knob"></div></div>
+  <div id="touch-hint-left" class="touch-hint">👆 Walk</div>
+  <div id="touch-hint-right" class="touch-hint">👀 Look</div>
+  <button id="btn-search" class="touch-btn">🔍<br>Search</button>
+  <button id="btn-jump" class="touch-btn">⬆️<br>Jump</button>
+
+  <!-- Screens that open on top -->
+  <div id="panel" class="overlay" hidden></div>
+  <div id="offer" class="overlay" hidden></div>
+  <div id="wardrobe" class="overlay" hidden></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 // Little sounds made by the computer (no sound files needed).
 let ctx = null;
-let on = localStorage.getItem('tower-sound') !== 'off';
+let on = localStorage.getItem('arcade-sound') !== 'off';
 
 export const soundOn = () => on;
-export function setSound(v) { on = v; localStorage.setItem('tower-sound', v ? 'on' : 'off'); }
+export function setSound(v) { on = v; localStorage.setItem('arcade-sound', v ? 'on' : 'off'); }
 
 function audio() {
   if (!on) return null;
@@ -94,4 +94,33 @@ export function jackSound() {
   noise(0, 0.12, { volume: 0.7, freq: 900 });                              // POP!
   [196, 247, 294].forEach(f => tone(f, 0.02, 0.45, { type: 'sawtooth', volume: 0.12 })); // BOO chord
   [0.45, 0.6, 0.75, 0.9].forEach((t, i) => tone(500 - i * 60, t, 0.14, { endFreq: 250 - i * 30, volume: 0.15 })); // boing-oing-oing
+}
+
+// ---- Squishy Search sounds ----
+
+// Crunchy glitter Needoh: lots of tiny crackles.
+export function crunchSound() {
+  for (let k = 0; k < 14; k++) noise(k * 0.018 + Math.random() * 0.01, 0.03, { volume: 0.35, freq: 3000 + Math.random() * 3000 });
+  tone(220, 0, 0.2, { endFreq: 120, volume: 0.15 });
+}
+// Soft, slow squish for the butter stick.
+export function butterSound() {
+  tone(180, 0, 0.35, { endFreq: 90, volume: 0.3 });
+  noise(0.05, 0.25, { volume: 0.12, freq: 400 });
+}
+// "Ta-da!" for finding a new outfit.
+export function outfitSound() {
+  [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.1, 0.3, { type: 'triangle', volume: 0.18 }));
+}
+// A little "hop" for jumping.
+export function jumpSound() {
+  tone(300, 0, 0.15, { endFreq: 600, volume: 0.12 });
+}
+// "Nothing here" puff.
+export function emptySound() {
+  noise(0, 0.25, { volume: 0.15, freq: 700 });
+}
+// Trade complete!
+export function tradeSound() {
+  [523, 784, 659, 1047].forEach((f, i) => tone(f, i * 0.09, 0.25, { type: 'triangle', volume: 0.18 }));
 }

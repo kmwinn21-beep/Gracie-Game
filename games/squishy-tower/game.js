@@ -8,9 +8,9 @@
 
 import { showLobby } from '../../shared/lobby.js';
 import { FLOORS } from './floors.js';
-import { SQUISHIES, randomKind, drawSquishy, pointsFor } from './squishies.js';
+import { SQUISHIES, randomKind, drawSquishy, pointsFor } from '../../shared/squishies.js';
 import { randomSurprise, playSurprise, SURPRISES } from './surprises.js';
-import { squishSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from './sounds.js';
+import { squishSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from '../../shared/sounds.js';
 
 const room = await showLobby({ game: 'squishy-tower', title: '🎄 Squishy Christmas Tower' });
 

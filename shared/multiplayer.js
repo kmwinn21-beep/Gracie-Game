@@ -18,8 +18,10 @@ export const PLAYER_COLORS = ['#ff5fa2', '#4dabf7', '#51cf66', '#ffd43b', '#b197
 // No I, L, O so codes are easy to read out loud.
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 
+// Add ?practice to the page address to force practice mode (handy for testing).
 export function isOnline() {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  const forcePractice = typeof location !== 'undefined' && new URLSearchParams(location.search).has('practice');
+  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY) && !forcePractice;
 }
 
 export function makeRoomCode() {

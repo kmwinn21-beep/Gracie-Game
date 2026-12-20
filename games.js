@@ -2,6 +2,12 @@
 // To add a game: make a new folder in games/ and add a line below.
 export const GAMES = [
   {
+    folder: 'squishy-search',
+    title: 'Squishy Search',
+    emoji: '🔍',
+    description: 'Walk around a 3D Christmas house with friends, find rare squishies and outfits, and trade!',
+  },
+  {
     folder: 'squishy-tower',
     title: 'Squishy Christmas Tower',
     emoji: '🎄',
