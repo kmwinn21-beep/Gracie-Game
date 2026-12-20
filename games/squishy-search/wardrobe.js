@@ -78,7 +78,7 @@ export function openWardrobe({ first = false } = {}) {
         <div class="row-label">Hat</div>${choices('hat', HATS, 'hat')}
         <div class="row-label">Back</div>${choices('back', BACKS, 'back')}
         <p class="tip">🔒 Locked outfits are hidden around the house. Find them to unlock!</p>
-        <button class="big" id="done">${first ? "Let's go! ▶" : 'Done ✓'}</button>`;
+        <div class="save-bar"><button class="big" id="done">${first ? "Let's go! ▶" : 'Done ✓'}</button></div>`;
       const opts = box.querySelector('#options');
       opts.scrollTop = scroll;
       opts.querySelectorAll('[data-field]').forEach(b => b.onclick = () => {

@@ -53,12 +53,12 @@ body.can-search #btn-search { background: #4dabf7; animation: pulse 1s ease-in-o
 @keyframes pulse { to { transform: scale(1.1); } }
 
 /* ---------- Overlays ---------- */
-.overlay { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(5, 15, 40, 0.6); padding: 10px; }
+.overlay { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; overflow: hidden; background: rgba(5, 15, 40, 0.6); padding: 10px; }
 .overlay[hidden] { display: none; }
 #offer { z-index: 9; }
 #wardrobe { z-index: 12; background: linear-gradient(160deg, #2b1055, #7597de); }
 .panel-card {
-  position: relative; background: #3d2a7a; border-radius: 24px; padding: 20px; width: min(96vw, 760px); max-height: 92vh; overflow-y: auto;
+  position: relative; background: #3d2a7a; border-radius: 24px; padding: 20px; width: min(96vw, 760px); max-height: 92vh; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center;
 }
 .panel-card .close { position: absolute; top: 10px; right: 10px; padding: 4px 10px; background: #5a3fa8; box-shadow: none; }
@@ -87,11 +87,16 @@ button.no { background: #868e96; box-shadow: 0 4px 0 #495057; }
 @keyframes squish { 0% { transform: scale(1); } 25% { transform: scale(1.3, 0.65); } 55% { transform: scale(0.85, 1.2); } 80% { transform: scale(1.07, 0.95); } 100% { transform: scale(1); } }
 
 /* wardrobe */
-.wardrobe-card { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; width: min(98vw, 980px); height: min(94vh, 760px); }
+.wardrobe-card { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; width: min(98vw, 980px); height: min(94vh, 760px); height: min(94dvh, 760px); }
+/* Grid parts must be allowed to shrink, or the options list grows off the screen instead of scrolling. */
+.wardrobe-card > * { min-height: 0; min-width: 0; }
 .preview { background: rgba(255,255,255,0.12); border-radius: 24px; display: flex; flex-direction: column; }
 .preview canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; }
 .preview .tip { margin: 6px; }
-.options { background: #3d2a7a; border-radius: 24px; padding: 16px; overflow-y: auto; text-align: left; }
+.options { background: #3d2a7a; border-radius: 24px; padding: 16px 16px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; text-align: left; }
+/* The save button stays stuck to the bottom of the list, so you can always reach it. */
+.options .save-bar { position: sticky; bottom: 0; margin: 14px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #3d2a7a 30%); }
+.options .save-bar .big { width: 100%; }
 .row-label { font-weight: bold; margin: 12px 0 4px; display: block; }
 .choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .opt { font-size: 0.9rem; padding: 6px 12px; background: #5a3fa8; box-shadow: 0 3px 0 #2e1f63; }
@@ -102,8 +107,17 @@ button.no { background: #868e96; box-shadow: 0 4px 0 #495057; }
 .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .sw { width: 32px; height: 32px; border-radius: 50%; padding: 0; border: 3px solid rgba(255,255,255,0.4); box-shadow: none; }
 .sw.on { border-color: #ffd43b; transform: scale(1.15); }
-@media (max-width: 700px), (max-height: 500px) {
-  .wardrobe-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 96vh; }
+@media (max-width: 700px) {
+  .wardrobe-card { grid-template-columns: 1fr; grid-template-rows: 30% 1fr; height: 96vh; height: 96dvh; }
+}
+/* short, wide screens (phone sideways, small laptop window): keep side by side, use all the height */
+@media (max-height: 500px) and (min-width: 501px) {
+  .wardrobe-card { grid-template-columns: 1fr 1.4fr; grid-template-rows: 1fr; height: 96vh; height: 96dvh; }
+  .options { padding-top: 10px; }
+}
+/* tiny screens: everything just scrolls */
+@media (max-height: 380px) and (max-width: 700px) {
+  .wardrobe-card { grid-template-rows: 120px 1fr; }
 }
 
 /* ---------- Guess the Squishy ---------- */
