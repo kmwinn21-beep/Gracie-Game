@@ -12,6 +12,7 @@ CLAUDE.md           Notes for Claude (always ask whose game a new game is)
 games/<name>/       One folder per game
 games/squishy-search/ Squishy Search: 3D house, make a character, collect and trade squishies, Guess the Squishy room (by Gracie!)
 games/squishy-unboxing/ Squishy Unboxing: take turns opening boxes, find the Glittery Needoh or Golden Squishy to win (by Gracie!)
+games/christmas-town/   Christmas Town Builder: build a snowy town together, then walk around in it (by Isabel!)
 games/squishy-tower/  Squishy Christmas Tower: find the Needohs and dumplings (by Gracie!)
 games/test-room/    Example game: grab the stars together (copy this to start a new game)
 shared/             Things every game can use

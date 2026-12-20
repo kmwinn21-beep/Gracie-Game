@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Christmas Town Builder</title>
+  <link rel="stylesheet" href="../../shared/style.css">
+  <link rel="stylesheet" href="town.css">
+  <script type="importmap">
+    { "imports": { "three": "../../shared/vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Top bar -->
+  <div id="hud">
+    <div class="hud-left">
+      <button id="town-btn" class="pill">🏘️ <b id="town-name">Snowy Town</b></button>
+      <span class="pill">Room <b id="room-code"></b></span>
+    </div>
+    <div class="hud-right">
+      <button id="b-walk" class="walk-btn" title="Walk around your town">🚶 Walk</button>
+      <button id="b-build" class="walk-btn" title="Back to building (Esc)">🏗️ Build</button>
+      <button id="b-undo" title="Undo (Ctrl+Z)">↩️</button>
+      <button id="b-night" title="Day / night (N)">🌙</button>
+      <button id="b-grid" title="Show / hide the squares">#️⃣</button>
+      <button id="b-help" title="Help">❓</button>
+      <button id="b-sound" title="Sound">🔊</button>
+    </div>
+  </div>
+
+  <!-- Camera buttons -->
+  <div id="view">
+    <button id="b-turn" title="Turn the thing you're placing (R)">🔄</button>
+    <button id="b-rot-l" title="Spin the view (Q)">↺</button>
+    <button id="b-rot-r" title="Spin the view (E)">↻</button>
+    <button id="b-zoom-in" title="Zoom in">＋</button>
+    <button id="b-zoom-out" title="Zoom out">－</button>
+  </div>
+
+  <div id="toasts"></div>
+
+  <!-- Walk mode: phone / iPad joysticks -->
+  <div class="joy" id="joy-left"><div class="knob"></div></div>
+  <div class="joy" id="joy-right"><div class="knob"></div></div>
+  <div id="touch-hint-left" class="touch-hint">👆 Walk</div>
+  <div id="touch-hint-right" class="touch-hint">👀 Look</div>
+  <button id="btn-jump" class="touch-btn">⬆️<br>Jump</button>
+  <button id="btn-search" class="touch-btn" hidden></button>
+  <div id="popup" hidden></div>
+
+  <!-- Bottom bar: tools, categories, colors and things to place -->
+  <div id="dock">
+    <div id="hint"></div>
+    <div id="tabs"></div>
+    <div id="colors" hidden></div>
+    <div id="cards"></div>
+  </div>
+
+  <div id="waiting" class="overlay" hidden><div class="panel-card"><h2>🏘️ Getting the town…</h2><p>Hang on, the town is on its way!</p></div></div>
+  <div id="panel" class="overlay" hidden></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

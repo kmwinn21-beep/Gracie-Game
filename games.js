@@ -10,6 +10,13 @@ export const PEOPLE = [
 
 export const GAMES = [
   {
+    owner: 'isabel',
+    folder: 'christmas-town',
+    title: 'Christmas Town Builder',
+    emoji: '🏘️',
+    description: 'Build a snowy Christmas town! Drag in houses and shops, paint roads and lakes, add lights and animals, or build your own.',
+  },
+  {
     owner: 'gracie',
     folder: 'squishy-unboxing',
     title: 'Squishy Unboxing',

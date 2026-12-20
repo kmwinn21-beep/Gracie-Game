@@ -1,0 +1,80 @@
+/* Christmas Town Builder */
+html, body { height: 100%; overflow: hidden; touch-action: none; }
+body { background: #bfe3ff; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; display: none; justify-content: space-between; align-items: flex-start;
+  padding: max(8px, env(safe-area-inset-top)) 10px 0; gap: 8px; pointer-events: none; z-index: 3; }
+body.playing #hud { display: flex; }
+.hud-left, .hud-right { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+.pill { background: rgba(10, 20, 50, 0.7); border-radius: 16px; padding: 6px 12px; font-size: 1rem; white-space: nowrap; box-shadow: none; color: #fff; }
+.hud-right button, #view button { font-size: 1.3rem; padding: 6px 10px; background: rgba(10, 20, 50, 0.7); box-shadow: none; border: 2px solid rgba(255,255,255,0.25); min-width: 44px; }
+
+#view { position: fixed; right: 10px; top: 50%; transform: translateY(-60%); display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+#view #b-turn { background: #ff5fa2; }
+
+/* bottom bar */
+#dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 6px max(6px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(10, 20, 50, 0.75) 26px); }
+#hint { text-align: center; font-size: 0.9rem; padding: 4px 8px 6px; text-shadow: 0 1px 3px #000; pointer-events: none; }
+#tabs, #cards, #colors { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+#tabs::-webkit-scrollbar, #cards::-webkit-scrollbar { display: none; }
+#tabs button { flex: none; padding: 6px 10px; font-size: 1.2rem; background: rgba(255,255,255,0.15); box-shadow: none; border: 2px solid transparent; display: flex; align-items: center; gap: 5px; }
+#tabs button span { font-size: 0.85rem; }
+#tabs button.on { background: #ff5fa2; border-color: #fff; }
+#tabs .tool.on { background: #fcc419; color: #5c3c00; }
+#tabs .sep { flex: none; width: 2px; background: rgba(255,255,255,0.3); margin: 4px 2px; }
+#colors { padding: 6px 2px 2px; }
+#colors[hidden] { display: none; }
+#colors .sw { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,0.4); box-shadow: none; }
+#colors .sw.on { border-color: #fff; transform: scale(1.15); }
+#cards { padding-top: 6px; }
+.card { flex: none; width: 86px; height: 84px; padding: 4px; background: rgba(255,255,255,0.92); color: #3d2a7a; box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.72rem; line-height: 1.1; border: 3px solid transparent;
+  touch-action: pan-x; cursor: grab; }
+.card .em { font-size: 2rem; line-height: 1.2; }
+.card.on { border-color: #ff5fa2; background: #fff0f6; }
+
+#toasts { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 6; pointer-events: none; }
+.toast { background: #fff; color: #333; padding: 8px 16px; border-radius: 18px; font-size: 1.05rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); animation: toast 2.2s forwards; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+#popup { position: fixed; z-index: 5; background: rgba(61, 42, 122, 0.95); border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); text-align: center; }
+#popup[hidden] { display: none; }
+#popup .row { display: flex; gap: 6px; margin-top: 6px; }
+#popup button { font-size: 0.95rem; padding: 8px 10px; }
+
+.overlay { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(5, 15, 40, 0.55); padding: 10px; }
+.overlay[hidden] { display: none; }
+.panel-card { position: relative; background: #3d2a7a; border-radius: 22px; padding: 20px; width: min(94vw, 480px); max-height: 88vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+.panel-card ul { padding-left: 20px; } .panel-card li { margin: 6px 0; }
+.panel-card .close { position: absolute; top: 10px; right: 10px; padding: 4px 10px; background: rgba(255,255,255,0.2); box-shadow: none; }
+.panel-card hr { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 12px 0; }
+.small { font-size: 0.85rem; opacity: 0.85; }
+
+/* move the "who's playing" panel up so it doesn't sit on the bottom bar */
+#players-panel { top: 40%; }
+@media (max-width: 600px) {
+  #tabs button span { display: none; }
+  .card { width: 74px; height: 74px; }
+  .card .em { font-size: 1.7rem; }
+  #view { top: 42%; }
+  .hud-right button, #view button { font-size: 1.1rem; min-width: 38px; padding: 5px 7px; }
+}
+
+/* ---------- Walk mode ---------- */
+.walk-btn { font-size: 1rem !important; background: #ff5fa2 !important; border-color: #fff !important; }
+#b-build { display: none; }
+body.walking #b-build { display: inline-block; }
+body.walking #b-walk, body.walking #dock, body.walking #view, body.walking #popup, body.walking #b-undo, body.walking #b-grid { display: none !important; }
+.joy, .touch-btn, .touch-hint { display: none; }
+body.walking.touch #btn-jump, body.walking.touch .touch-hint { display: block; }
+.joy { position: fixed; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; z-index: 2; pointer-events: none;
+  background: rgba(255,255,255,0.15); border: 3px solid rgba(255,255,255,0.6); }
+.joy.active { display: block; }
+.joy .knob { position: absolute; left: 37px; top: 37px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.8); }
+.touch-hint { position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 1; pointer-events: none; opacity: 0.7; font-size: 1.05rem; text-shadow: 0 1px 3px #000; }
+#touch-hint-left { left: 24px; } #touch-hint-right { right: 130px; }
+.touch-btn { position: fixed; z-index: 3; width: 84px; height: 84px; border-radius: 50%; font-size: 0.9rem; line-height: 1.2; padding: 0; background: rgba(255, 95, 162, 0.85); }
+#btn-jump { right: max(18px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); }
+#btn-search { display: none !important; }

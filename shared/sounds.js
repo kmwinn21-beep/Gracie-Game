@@ -132,3 +132,6 @@ export function bigCrunchSound() {
 // Right / wrong guess sounds.
 export function rightSound() { [659, 880, 1319].forEach((f, i) => tone(f, i * 0.09, 0.25, { type: 'triangle', volume: 0.2 })); }
 export function wrongSound() { tone(300, 0, 0.18, { type: 'square', endFreq: 200, volume: 0.08 }); tone(200, 0.18, 0.25, { type: 'square', endFreq: 140, volume: 0.08 }); }
+// Christmas Town Builder: "plonk!" when you put something down, "poof" when you erase it.
+export function placeSound() { tone(520, 0, 0.12, { type: 'triangle', endFreq: 300, volume: 0.18 }); tone(880, 0.05, 0.08, { type: 'sine', volume: 0.08 }); }
+export function eraseSound() { noise(0, 0.18, { volume: 0.18, freq: 900 }); tone(400, 0, 0.15, { endFreq: 180, volume: 0.08 }); }

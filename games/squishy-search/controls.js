@@ -36,7 +36,7 @@ export function createControls(canvas) {
   // ---------- Mouse: drag to look ----------
   let dragging = null;
   canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || !c.enabled) return;
     dragging = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
   });
@@ -62,7 +62,7 @@ export function createControls(canvas) {
     s.el.querySelector('.knob').style.transform = `translate(${s.x}px, ${s.y}px)`;
   }
   canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' || !c.enabled) return;
     if (!c.isTouch) { c.isTouch = true; document.body.classList.add('touch'); }
     const s = e.clientX < innerWidth / 2 ? sticks.left : sticks.right;
     if (s.id !== null) return;
