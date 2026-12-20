@@ -127,6 +127,36 @@ export const SQUISHIES = {
   },
 };
 
+// ---------- The GLITTERY NEEDOH (rare, sparkly and crunchy!) ----------
+// Tiny repeatable random numbers, so the glitter always looks the same.
+const seeded = s => () => (s = (s * 9301 + 49297) % 233280) / 233280;
+
+export function glitterSVG([light, dark]) {
+  const rnd = seeded(light.charCodeAt(1) * 7 + 3);
+  let dots = '';
+  for (let k = 0; k < 60; k++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 40;
+    dots += `<circle cx="${(50 + Math.cos(a) * r).toFixed(1)}" cy="${(58 + Math.sin(a) * r * 0.85).toFixed(1)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" fill="${['#ffffff', '#fff3bf', dark, '#e599f7'][k % 4]}" opacity="0.9"/>`;
+  }
+  const star = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * 0.25} ${y - r * 0.25} L${x + r} ${y} L${x + r * 0.25} ${y + r * 0.25} L${x} ${y + r} L${x - r * 0.25} ${y + r * 0.25} L${x - r} ${y} L${x - r * 0.25} ${y - r * 0.25}Z" fill="#fff"/>`;
+  const id = 'gl' + light.slice(1);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff"/><stop offset="0.3" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>
+    </radialGradient></defs>
+    <ellipse cx="50" cy="58" rx="45" ry="39" fill="url(#${id})"/>${dots}
+    <circle cx="38" cy="56" r="4.5" fill="#2b2b2b"/><circle cx="62" cy="56" r="4.5" fill="#2b2b2b"/>
+    <path d="M43 67 Q50 74 57 67" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${star(14, 22, 8)}${star(86, 30, 6)}${star(88, 88, 5)}${star(10, 84, 4)}
+  </svg>`;
+}
+
+SQUISHIES.glitter = {
+  name: 'Glittery Needoh', a: 'a GLITTERY NEEDOH', chance: 0.6, points: 3, note: 'rare and CRUNCHY! worth 3',
+  colors: [['#ffc9de', '#e64980'], ['#d0bfff', '#7048e8'], ['#a5d8ff', '#1c7ed6'], ['#ffec99', '#f59f00'], ['#b2f2bb', '#2f9e44']],
+  draw: glitterSVG,
+};
+
 // One golden squishy hides somewhere in the whole tower each game.
 SQUISHIES.golden = {
   name: 'Golden Squishy', a: 'the GOLDEN squishy', chance: 0, points: 5, note: 'super rare! worth 5',
@@ -146,9 +176,9 @@ SQUISHIES.golden = {
 // How many points a kind is worth.
 export const pointsFor = kind => SQUISHIES[kind]?.points || 1;
 
-// Picks a squishy kind, using each kind's "chance".
-export function randomKind() {
-  const kinds = Object.keys(SQUISHIES);
+// Picks a squishy kind, using each kind's "chance". Kinds in skip never come up.
+export function randomKind(skip = []) {
+  const kinds = Object.keys(SQUISHIES).filter(k => !skip.includes(k));
   let roll = Math.random() * kinds.reduce((n, k) => n + SQUISHIES[k].chance, 0);
   for (const k of kinds) if ((roll -= SQUISHIES[k].chance) < 0) return k;
   return kinds[0];

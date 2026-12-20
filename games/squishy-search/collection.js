@@ -21,7 +21,7 @@ function load() {
 export const save = load();
 export function persist() { localStorage.setItem(KEY, JSON.stringify(save)); }
 
-export const ALL_KINDS = [...Object.keys(SQUISHIES).filter(k => k !== 'golden'), ...Object.keys(RARES)];
+export const ALL_KINDS = [...new Set([...Object.keys(SQUISHIES).filter(k => k !== 'golden'), ...Object.keys(RARES)])];
 const kindOrder = k => (isRare(k) ? -10 : 0) + ALL_KINDS.indexOf(k);
 
 export function newItem(kind, color) {

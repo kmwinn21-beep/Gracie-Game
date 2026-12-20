@@ -117,7 +117,7 @@ let nextRareAt = 0;
 function fillContainer(c) {
   const r = Math.random();
   c.jack = r < 0.1;
-  c.kind = !c.jack && r < 0.8 ? randomKind() : null;
+  c.kind = !c.jack && r < 0.8 ? randomKind(['glitter']) : null;
   c.color = Math.floor(Math.random() * 12);
   c.refillAt = c.kind || c.jack ? 0 : Date.now() + 30000;
 }

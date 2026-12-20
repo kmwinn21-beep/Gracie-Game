@@ -2,7 +2,7 @@
 // the jack-in-the-box, and other little effects.
 
 import * as THREE from 'three';
-import { SQUISHIES, drawSquishy } from '../../shared/squishies.js';
+import { SQUISHIES, drawSquishy, glitterSVG } from '../../shared/squishies.js';
 
 // ---------- Rare squishies (Gracie's picks!) ----------
 export const RARES = {
@@ -18,29 +18,6 @@ export const RARES = {
 export const isRare = kind => Boolean(RARES[kind]);
 export const kindName = kind => RARES[kind]?.name || SQUISHIES[kind]?.name || 'Squishy';
 export const kindA = kind => RARES[kind]?.a || SQUISHIES[kind]?.a || 'a squishy';
-
-// Tiny repeatable random numbers, so the glitter always looks the same.
-const seeded = s => () => (s = (s * 9301 + 49297) % 233280) / 233280;
-
-function glitterSVG([light, dark]) {
-  const rnd = seeded(light.charCodeAt(1) * 7 + 3);
-  let dots = '';
-  for (let k = 0; k < 60; k++) {
-    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 40;
-    dots += `<circle cx="${(50 + Math.cos(a) * r).toFixed(1)}" cy="${(58 + Math.sin(a) * r * 0.85).toFixed(1)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" fill="${['#ffffff', '#fff3bf', dark, '#e599f7'][k % 4]}" opacity="0.9"/>`;
-  }
-  const star = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * 0.25} ${y - r * 0.25} L${x + r} ${y} L${x + r * 0.25} ${y + r * 0.25} L${x} ${y + r} L${x - r * 0.25} ${y + r * 0.25} L${x - r} ${y} L${x - r * 0.25} ${y - r * 0.25}Z" fill="#fff"/>`;
-  const id = 'gl' + light.slice(1);
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%">
-      <stop offset="0" stop-color="#fff"/><stop offset="0.3" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>
-    </radialGradient></defs>
-    <ellipse cx="50" cy="58" rx="45" ry="39" fill="url(#${id})"/>${dots}
-    <circle cx="38" cy="56" r="4.5" fill="#2b2b2b"/><circle cx="62" cy="56" r="4.5" fill="#2b2b2b"/>
-    <path d="M43 67 Q50 74 57 67" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${star(14, 22, 8)}${star(86, 30, 6)}${star(88, 88, 5)}${star(10, 84, 4)}
-  </svg>`;
-}
 
 function butterSVG() {
   return `<svg viewBox="0 0 100 100" aria-hidden="true">

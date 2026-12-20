@@ -10,7 +10,7 @@ import { showLobby } from '../../shared/lobby.js';
 import { FLOORS } from './floors.js';
 import { SQUISHIES, randomKind, drawSquishy, pointsFor } from '../../shared/squishies.js';
 import { randomSurprise, playSurprise, SURPRISES } from './surprises.js';
-import { squishSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from '../../shared/sounds.js';
+import { squishSound, crunchSound, foundSound, clearedSound, winSound, goldenSound, setSound, soundOn } from '../../shared/sounds.js';
 
 const room = await showLobby({ game: 'squishy-tower', title: '🎄 Squishy Christmas Tower' });
 
@@ -213,7 +213,7 @@ function onTap(e) {
   const item = btn.querySelector('.item');
   const target = item || btn.querySelector('.deco');
   target.classList.remove('squish'); void target.offsetWidth; target.classList.add('squish');
-  squishSound();
+  if (item?.classList.contains('glitter')) crunchSound(); else squishSound(); // glittery Needohs go CRUNCH
   if (state.phase !== 'play' || f !== state.floor) return;
   if (state.floors[f].spots[i].searched) return;
   if (room.isHost()) search(f, i, room.me.id);
@@ -233,7 +233,7 @@ function updateSpots(old) {
     if ((s.searched || reveal) && kindOf(s) && !btn.querySelector('.item')) {
       const p = s.searched && room.player(s.by);
       const el = document.createElement('div');
-      el.className = 'item' + (s.golden ? ' golden' : '') + (reveal ? ' missed' : '');
+      el.className = 'item' + (s.golden ? ' golden' : '') + (s.hidden === 'glitter' ? ' glitter' : '') + (reveal ? ' missed' : '');
       el.innerHTML = drawSquishy(kindOf(s), s.color) +
         (p ? `<span class="tag" style="background:${p.color}">${p.name}</span>` : '');
       if (!justNow) el.style.animationDelay = '-1s, 0s'; // already found: no pop
@@ -245,6 +245,10 @@ function updateSpots(old) {
           goldenSound();
           sparkleBurst(btn);
           toast(`🌟 ${who} found ${what}! +5 points! 🌟`, 'gold');
+        } else if (s.hidden === 'glitter') {
+          crunchSound();
+          sparkleBurst(btn);
+          toast(`✨ ${who} found ${what}! +3 points! ✨`, 'gold');
         } else {
           foundSound();
           toast(s.by === room.me.id ? `You found ${what}! 🎉` : `${who} found ${what}!`);
