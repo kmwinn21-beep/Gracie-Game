@@ -22,6 +22,7 @@
     <div class="hud-right">
       <button id="b-walk" class="walk-btn" title="Walk around your town">🚶 Walk</button>
       <button id="b-build" class="walk-btn" title="Back to building (Esc)">🏗️ Build</button>
+      <button id="b-decorate" class="walk-btn" title="Add furniture to this room">🛋️ Decorate</button>
       <button id="b-undo" title="Undo (Ctrl+Z)">↩️</button>
       <button id="b-night" title="Day / night (N)">🌙</button>
       <button id="b-grid" title="Show / hide the squares">#️⃣</button>
@@ -49,6 +50,11 @@
   <button id="btn-jump" class="touch-btn">⬆️<br>Jump</button>
   <button id="btn-search" class="touch-btn" hidden></button>
   <div id="selbar" hidden></div>
+  <div id="decor" hidden>
+    <div id="decor-near"></div>
+    <div id="decor-tabs"></div>
+    <div id="decor-cards"></div>
+  </div>
 
   <!-- Bottom bar: tools, categories, colors and things to place -->
   <div id="dock">

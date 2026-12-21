@@ -541,3 +541,6 @@ export function buildItem(item) {
   const g = def.build(COLORS[item.c ?? 0]);
   return g;
 }
+
+// Shapes the insides of buildings use too.
+export { box, ball, cone, cyl, glow, glowMat, sign, bulbs, wreath, presents, bigTree, WINDOW, BULBS };

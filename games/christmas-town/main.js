@@ -12,6 +12,7 @@ import { placeSound, eraseSound, setSound, soundOn } from '../../shared/sounds.j
 import { ITEMS, CATEGORIES, GROUNDS, COLORS, BLOCK_H, MAX_STACK, buildItem, setNight } from './catalog.js';
 import { Town, N, footprint, newId, emptyTown, starterTown, cleanName } from './town.js';
 import { createWalker } from './walk.js';
+import { FURNITURE, FURN_CATS, canPutFurniture } from './interior.js';
 
 const $ = id => document.getElementById(id);
 
@@ -653,6 +654,15 @@ renderTabs(); renderCards(); renderColors();
 // ---------- Walk mode: explore your town at street level ----------
 const walker = createWalker({
   scene, camera, canvas, town, meshes, room,
+  onInside: item => {
+    document.body.classList.toggle('inside', Boolean(item));
+    closeDecor();
+    if (item) {
+      const th = walker.inside()?.theme;
+      toast(`${ITEMS[item.t].emoji} Welcome to the ${th?.name || ITEMS[item.t].name}! ${item.t === 'door' ? 'Press 🛋️ Decorate to fill it up!' : ''}`);
+      placeSound();
+    } else toast('❄️ Back outside!');
+  },
   onChange: on => {
     deselect(); hideGhost(); keysDown.clear(); pointers.clear(); drag = null; pinch = null;
     if (on) toast(isTouch ? '🚶 Left thumb walks, right thumb looks!' : '🚶 WASD or arrows to walk, Space to jump, drag to look. Esc to build again.');
@@ -661,6 +671,67 @@ const walker = createWalker({
 });
 $('b-walk').onclick = () => walker.start(cam.x, cam.z, cam.yaw);
 $('b-build').onclick = () => walker.stop();
+
+// ---------- Decorating inside buildings ----------
+let decorCat = 'home', decorOpen = false, nearF = null, nearKey = '';
+function openDecor() {
+  decorOpen = true; nearKey = '';
+  document.body.classList.add('decorating');
+  $('decor').hidden = false;
+  $('b-decorate').textContent = '✓ Done';
+  renderDecor();
+}
+function closeDecor() {
+  decorOpen = false; nearF = null; nearKey = '';
+  document.body.classList.remove('decorating');
+  $('decor').hidden = true;
+  $('b-decorate').textContent = '🛋️ Decorate';
+  walker.markFurniture(null);
+}
+function renderDecor() {
+  $('decor-tabs').innerHTML = FURN_CATS.map(c => `<button class="tab ${c.id === decorCat ? 'on' : ''}" data-cat="${c.id}">${c.emoji}<span>${c.name}</span></button>`).join('')
+;
+  $('decor-cards').innerHTML = Object.entries(FURNITURE).filter(([, f]) => f.cat === decorCat)
+    .map(([t, f]) => `<button class="item-card" data-t="${t}"><span class="em">${f.emoji}</span><span>${f.name}</span></button>`).join('');
+  $('decor-tabs').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { decorCat = b.dataset.cat; renderDecor(); });
+  $('decor-cards').querySelectorAll('.item-card').forEach(b => b.onclick = () => addFurniture(b.dataset.t));
+}
+function addFurniture(t) {
+  const where = walker.inside(), spot = walker.spotInFront(t);
+  if (!where) return;
+  if (!spot) return toast("No room right there! Walk somewhere with more space. 🚶");
+  doOp({ type: 'furn', b: where.id, add: { id: newId(), ...spot, c: 0 } });
+  placeSound();
+}
+function updateNear() {
+  if (!decorOpen) return;
+  const f = walker.nearFurniture();
+  walker.markFurniture(f);
+  const key = f ? f.id + ':' + f.r : '';
+  if (key === nearKey) return;
+  nearKey = key; nearF = f;
+  $('decor-near').innerHTML = f
+    ? `<b>${FURNITURE[f.t].emoji} ${FURNITURE[f.t].name}</b> <button id="f-turn">↻ Turn</button> <button id="f-del" class="danger">🗑️ Remove</button>`
+    : `<span class="tip">Tap something below to put it in front of you. Walk up to things you added to turn or remove them.</span>`;
+  if (!f) return;
+  $('f-turn').onclick = () => {
+    const b = walker.inside()?.id;
+    for (const dr of [1, 2, 3]) {
+      const r = (nearF.r + dr) % 4;
+      if (b && tryTurn(b, nearF, r)) return placeSound();
+    }
+    toast('No room to turn it!');
+  };
+  $('f-del').onclick = () => { const b = walker.inside()?.id; if (b && nearF) { doOp({ type: 'furn', b, remove: nearF.id }); eraseSound(); } };
+}
+function tryTurn(b, f, r) {
+  const where = walker.inside();
+  const list = town.interiors.get(b) || [];
+  if (!canPutFurniture(where.item, list, { ...f, r }, f.id)) return false;
+  doOp({ type: 'furn', b, turn: f.id, r });
+  return true;
+}
+$('b-decorate').onclick = () => decorOpen ? closeDecor() : openDecor();
 
 // ---------- Buttons at the top and side ----------
 function setNightMode(on) {
@@ -729,6 +800,7 @@ function openHelp() {
       <li>🖐️ <b>Look</b>: drag to move around. ${isTouch ? 'Pinch with two fingers to zoom.' : 'Scroll to zoom.'} Drag a thing to move it.</li>
       <li>👆 <b>Select</b>: tap something you already built to turn it, move it, change its color or delete it.</li>
       <li>🚶 <b>Walk</b>: walk around your town! ${isTouch ? 'Left thumb walks, right thumb looks.' : 'WASD or arrow keys to walk, Space to jump, drag the mouse to look.'}</li>
+      <li>🚪 <b>Go inside</b>: while walking, walk into a door! Every house and shop has a room inside. Build your own house with a 🚪 Door block to get a room you can decorate with 🛋️ <b>Decorate</b>.</li>
       <li>🌙 Turn on <b>night</b> to see all the Christmas lights glow!</li>
     </ul>
     ${isTouch ? '' : '<p class="small">Keys: <b>R</b> turn · <b>Q</b>/<b>E</b> spin the view · <b>X</b> eraser · <b>Esc</b> look · <b>Ctrl+Z</b> undo · <b>N</b> night</p>'}
@@ -791,6 +863,7 @@ function frame(now = performance.now()) {
   }
   if (!walker.active) updateCamera(dt);
   walker.update(dt);
+  if (decorOpen) updateNear();
   updateSelection();
   for (const m of animated) m.userData.animate(time, dt);
   const p = snowGeo.attributes.position;

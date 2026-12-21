@@ -97,3 +97,24 @@ body.selecting #dock { display: none; }
 .sel-colors .sw.on { border-color: #fff; transform: scale(1.15); }
 @media (max-width: 420px) { .sel-row button { font-size: 1.25rem; min-height: 52px; } .sel-row button span { font-size: 0.68rem; } }
 body.selecting #b-turn { display: none; }
+
+/* ---------- Inside buildings ---------- */
+#b-decorate { display: none; }
+body.walking.inside #b-decorate { display: inline-block; background: #fab005 !important; }
+body.decorating #b-decorate { background: #2f9e44 !important; }
+#decor { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(20, 10, 50, 0.85) 25%); }
+#decor[hidden] { display: none; }
+#decor-near { text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-shadow: 0 1px 3px #000; }
+#decor-near button { font-size: 0.95rem; padding: 6px 12px; }
+#decor-near button.danger { background: #e03131; box-shadow: 0 3px 0 #8f1d1d; }
+#decor-near .tip { font-size: 0.85rem; opacity: 0.9; }
+#decor-tabs, #decor-cards { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+#decor-tabs::-webkit-scrollbar, #decor-cards::-webkit-scrollbar { display: none; }
+#decor-cards { padding-top: 6px; }
+#decor-cards .item-card { touch-action: manipulation; cursor: pointer; }
+#decor-tabs .tab.done { background: #2f9e44; box-shadow: 0 3px 0 #1b5e28; margin-left: auto; }
+body.decorating #btn-jump, body.decorating .touch-hint { display: none !important; }
+#decor-tabs button { flex: none; padding: 6px 10px; font-size: 1.2rem; background: rgba(255,255,255,0.15); box-shadow: none; border: 2px solid transparent; display: flex; align-items: center; gap: 5px; }
+#decor-tabs button span { font-size: 0.85rem; }
+#decor-tabs button.on { background: #ff5fa2; border-color: #fff; }

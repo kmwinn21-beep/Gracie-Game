@@ -5,6 +5,7 @@
 // so all the towns stay exactly the same.
 
 import { ITEMS, MAX_STACK } from './catalog.js';
+import { hasInside, canPutFurniture, cleanFurniture, MAX_FURNITURE } from './interior.js';
 
 export const N = 40;           // the town is N x N squares
 export const MAX_ITEMS = 2500;
@@ -31,12 +32,20 @@ export class Town {
     this.items = new Map();
     this.occ = new Array(N * N).fill(null);  // which object is on each square
     this.stacks = new Map();                 // square -> [block ids, bottom first]
+    this.interiors = new Map();              // building id -> furniture you added inside
     this.emit('reset');
     for (const it of (data.items || []).slice(0, MAX_ITEMS)) this.apply({ type: 'place', item: it }, true);
+    if (data.interiors && typeof data.interiors === 'object') {
+      for (const [b, list] of Object.entries(data.interiors)) {
+        if (!Array.isArray(list)) continue;
+        for (const f of list.slice(0, MAX_FURNITURE)) this.apply({ type: 'furn', b, add: f }, true);
+      }
+    }
   }
 
   toJSON() {
-    return { v: 1, name: this.name, owner: this.owner, ground: Array.from(this.ground).join(''), items: [...this.items.values()] };
+    return { v: 1, name: this.name, owner: this.owner, ground: Array.from(this.ground).join(''), items: [...this.items.values()],
+      interiors: Object.fromEntries([...this.interiors].filter(([, l]) => l.length)) };
   }
 
   tilesOf(item) {
@@ -80,6 +89,7 @@ export class Town {
       if (!item) return false;
       this.take(item);
       this.emit('remove', item);
+      if (this.interiors.delete(item.id)) this.emit('interior', item.id);
       this.emit('change');
       return true;
     }
@@ -111,6 +121,30 @@ export class Town {
       if (!changed.length) return false;
       this.emit('ground', changed);
       this.emit('change');
+      return true;
+    }
+    if (op.type === 'furn') { // furniture inside a building: { b, add } or { b, remove } or { b, turn, r }
+      const building = this.items.get(op.b);
+      if (!hasInside(building)) return false;
+      const list = this.interiors.get(building.id) || [];
+      if (op.add) {
+        const f = cleanFurniture(op.add);
+        if (!f || list.length >= MAX_FURNITURE || list.some(o => o.id === f.id) || !canPutFurniture(building, list, f)) return false;
+        list.push(f);
+      } else if (op.remove) {
+        const k = list.findIndex(o => o.id === op.remove);
+        if (k < 0) return false;
+        list.splice(k, 1);
+      } else if (op.turn) {
+        const f = list.find(o => o.id === op.turn);
+        if (!f) return false;
+        const next = { ...f, r: ((op.r | 0) % 4 + 4) % 4 };
+        if (!canPutFurniture(building, list, next, f.id)) return false;
+        f.r = next.r;
+      } else return false;
+      this.interiors.set(building.id, list);
+      this.emit('interior', building.id);
+      if (!quiet) this.emit('change');
       return true;
     }
     if (op.type === 'name') { this.name = cleanName(op.name); this.emit('name'); this.emit('change'); return true; }
