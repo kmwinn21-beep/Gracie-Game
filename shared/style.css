@@ -73,3 +73,18 @@ a { color: #ffd43b; }
 #players-panel .pp-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 #players-panel .pp-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #players-panel .pp-status { font-size: 0.7rem; }
+
+/* ---------- No getting stuck zoomed in on phones ---------- */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iPhones zoom in on text boxes with small writing, so keep them at least 16px */
+input, select, textarea { font-size: max(16px, 1em); }
+
+/* ---------- Back to the arcade ---------- */
+#players-panel .pp-home { pointer-events: auto; display: block; width: 100%; margin: 0 0 4px; padding: 5px 8px; font-size: 0.85rem;
+  background: #ff5fa2; box-shadow: 0 3px 0 #b83275; color: #fff; border-radius: 10px; }
+#leave-box { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(5, 15, 40, 0.6); padding: 12px; }
+#leave-box .leave-card { background: #3d2a7a; color: #fff; border-radius: 22px; padding: 20px; width: min(92vw, 400px); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+#leave-box h2 { margin: 4px 0 8px; }
+#leave-box .leave-row { display: flex; gap: 10px; margin-top: 12px; }
+#leave-box .leave-row button { flex: 1; font-size: 1.05rem; }
+#leave-box button.no { background: #868e96; box-shadow: 0 4px 0 #495057; }

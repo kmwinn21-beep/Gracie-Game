@@ -2,6 +2,8 @@
 // that shows who is playing with you, and who has left.
 // The lobby turns it on for every game, so new games get it for free.
 
+import { goToArcade } from './arcade.js';
+
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 export function showPlayersPanel(room) {
@@ -27,6 +29,7 @@ export function showPlayersPanel(room) {
     const online = list.filter(([, p]) => p.online).length;
     box.className = small ? 'small' : '';
     box.innerHTML = `
+      <button class="pp-home" title="Back to the arcade">🏠 Arcade</button>
       <button class="pp-head" title="Show or hide">👥 <b>${online}</b> playing ${small ? '▸' : '▾'}</button>
       ${small ? '' : `<ul>${list.map(([id, p]) => `
         <li class="${p.online ? 'on' : 'off'} ${p.isNew ? 'new' : ''}">
@@ -34,6 +37,7 @@ export function showPlayersPanel(room) {
           <span class="pp-name">${esc(p.name)}${id === room.me.id ? ' (you)' : ''}${id === hostId && p.online ? ' 👑' : ''}</span>
           <span class="pp-status">${p.online ? '🟢' : 'left'}</span>
         </li>`).join('')}</ul>`}`;
+    box.querySelector('.pp-home').onclick = goToArcade;
     box.querySelector('.pp-head').onclick = () => {
       small = !small;
       localStorage.setItem('arcade-panel-small', small ? '1' : '0');

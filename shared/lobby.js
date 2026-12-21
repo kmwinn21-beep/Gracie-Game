@@ -5,6 +5,7 @@
 
 import { joinRoom, makeRoomCode, cleanCode, isOnline } from './multiplayer.js';
 import { showPlayersPanel } from './players-panel.js';
+import './arcade.js'; // no stuck zooming + the way back to the arcade
 
 export function showLobby({ game, title }) {
   return new Promise(resolve => {

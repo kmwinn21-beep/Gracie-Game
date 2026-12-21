@@ -8,6 +8,8 @@
 // Players send "open" to the host when they tap a box on their turn.
 
 import { showLobby } from '../../shared/lobby.js';
+import { setLeaveNote } from '../../shared/arcade.js';
+setLeaveNote('This round will end. Any squishies you already won are safe in your Squishy Search backpack.');
 import { SQUISHIES, drawSquishy } from '../../shared/squishies.js';
 import { squishSound, crunchSound, foundSound, winSound, goldenSound, setSound, soundOn } from '../../shared/sounds.js';
 

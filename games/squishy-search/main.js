@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { showLobby } from '../../shared/lobby.js';
+import { onSave } from '../../shared/arcade.js';
 import { randomKind, SQUISHIES } from '../../shared/squishies.js';
 import { foundSound, jackSound, emptySound, outfitSound, jumpSound, setSound, soundOn } from '../../shared/sounds.js';
 import { buildWorld, roomAt } from './world.js';
@@ -16,6 +17,7 @@ import { createPlayer, createCamera, BODY } from './player.js';
 import { popSquishy, floatText, puff, sparkleBurst, jackInTheBox, rareMesh, outfitMesh, updateEffects, RARES, kindA } from './items.js';
 import { save, persist, newItem, addItem, showCollection, setupTrading, closePanel, panelOpen, openPanel, squishItemSound } from './collection.js';
 import { openWardrobe } from './wardrobe.js';
+onSave(persist); // your squishies, outfits and character (saved after every change too)
 import { setupGuessGame } from './guess.js';
 import { HIDDEN_PIECES, cleanLook } from './outfits.js';
 

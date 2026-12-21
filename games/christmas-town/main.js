@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { showLobby } from '../../shared/lobby.js';
+import { onSave, setLeaveNote } from '../../shared/arcade.js';
 import { placeSound, eraseSound, setSound, soundOn } from '../../shared/sounds.js';
 import { ITEMS, CATEGORIES, GROUNDS, COLORS, BLOCK_H, MAX_STACK, buildItem, setNight } from './catalog.js';
 import { Town, N, footprint, newId, emptyTown, starterTown, cleanName } from './town.js';
@@ -127,8 +128,14 @@ let saveTimer = null;
 function scheduleSave() {
   if (town.owner !== device) return; // only the town's owner saves it
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => localStorage.setItem(SAVE_KEY, JSON.stringify(town.toJSON())), 800);
+  saveTimer = setTimeout(saveTownNow, 800);
 }
+function saveTownNow() {
+  clearTimeout(saveTimer);
+  if (town.owner === device) localStorage.setItem(SAVE_KEY, JSON.stringify(town.toJSON()));
+}
+onSave(saveTownNow); // leaving the game (or closing it) saves right away
+setLeaveNote(() => town.owner === device ? '' : 'This town belongs to the friend who made the room, so it stays saved on their device.');
 
 // ---------- Playing together ----------
 let seq = 0;              // how many ops have happened (so we notice if we missed one)

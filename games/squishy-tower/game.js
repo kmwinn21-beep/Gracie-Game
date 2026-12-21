@@ -7,6 +7,8 @@
 // Other players send "search" messages to the host when they tap something.
 
 import { showLobby } from '../../shared/lobby.js';
+import { setLeaveNote } from '../../shared/arcade.js';
+setLeaveNote('This game of the tower will end, but you can start a new one any time.');
 import { FLOORS } from './floors.js';
 import { SQUISHIES, randomKind, drawSquishy, pointsFor } from '../../shared/squishies.js';
 import { randomSurprise, playSurprise, SURPRISES } from './surprises.js';
