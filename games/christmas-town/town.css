@@ -39,10 +39,6 @@ body.playing #hud { display: flex; }
 .toast { background: #fff; color: #333; padding: 8px 16px; border-radius: 18px; font-size: 1.05rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); animation: toast 2.2s forwards; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-#popup { position: fixed; z-index: 5; background: rgba(61, 42, 122, 0.95); border-radius: 16px; padding: 8px 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); text-align: center; }
-#popup[hidden] { display: none; }
-#popup .row { display: flex; gap: 6px; margin-top: 6px; }
-#popup button { font-size: 0.95rem; padding: 8px 10px; }
 
 .overlay { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(5, 15, 40, 0.55); padding: 10px; }
 .overlay[hidden] { display: none; }
@@ -66,7 +62,7 @@ body.playing #hud { display: flex; }
 .walk-btn { font-size: 1rem !important; background: #ff5fa2 !important; border-color: #fff !important; }
 #b-build { display: none; }
 body.walking #b-build { display: inline-block; }
-body.walking #b-walk, body.walking #dock, body.walking #view, body.walking #popup, body.walking #b-undo, body.walking #b-grid { display: none !important; }
+body.walking #b-walk, body.walking #dock, body.walking #view, body.walking #selbar, body.walking #b-undo, body.walking #b-grid { display: none !important; }
 .joy, .touch-btn, .touch-hint { display: none; }
 body.walking.touch #btn-jump, body.walking.touch .touch-hint { display: block; }
 .joy { position: fixed; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; z-index: 2; pointer-events: none;
@@ -81,3 +77,23 @@ body.walking.touch #btn-jump, body.walking.touch .touch-hint { display: block; }
 
 /* Hide the building buttons until you've joined a room (so the join screen is clean). */
 body:not(.playing) #hud, body:not(.playing) #view, body:not(.playing) #dock { display: none; }
+
+/* ---------- Select bar (shows instead of the bottom bar while something is picked) ---------- */
+#selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 4; width: min(96vw, 560px);
+  background: rgba(61, 42, 122, 0.95); border: 3px solid #ffd43b; border-radius: 20px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: center; }
+#selbar[hidden] { display: none; }
+body.selecting #dock { display: none; }
+.sel-title { font-weight: bold; font-size: 1.1rem; }
+.sel-hint { font-size: 0.85rem; opacity: 0.9; margin: 2px 0 8px; }
+.sel-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.sel-row button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 1.5rem; padding: 6px 2px; min-height: 58px;
+  background: #5a3fa8; box-shadow: 0 3px 0 #2e1f63; }
+.sel-row button span { font-size: 0.75rem; }
+.sel-row button.on { background: #ff5fa2; box-shadow: 0 3px 0 #b83275; }
+.sel-row button.danger { background: #e03131; box-shadow: 0 3px 0 #8f1d1d; }
+.sel-row button.done { background: #2f9e44; box-shadow: 0 3px 0 #1b5e28; }
+.sel-colors { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.sel-colors .sw { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,0.4); box-shadow: none; }
+.sel-colors .sw.on { border-color: #fff; transform: scale(1.15); }
+@media (max-width: 420px) { .sel-row button { font-size: 1.25rem; min-height: 52px; } .sel-row button span { font-size: 0.68rem; } }
+body.selecting #b-turn { display: none; }

@@ -87,7 +87,15 @@ export class Town {
       const item = this.items.get(op.id);
       if (!item) return false;
       const moved = { ...item, x: op.x | 0, z: op.z | 0, r: ((op.r | 0) % 4 + 4) % 4 };
+      if (op.c != null) moved.c = Math.abs(op.c | 0) % 12;
       if (!this.canPlace(moved, item.id)) return false;
+      if (moved.x === item.x && moved.z === item.z) { // just turned or recolored: stay put (even in the middle of a stack)
+        this.emit('remove', item);
+        item.r = moved.r; item.c = moved.c;
+        this.emit('add', item);
+        this.emit('change');
+        return true;
+      }
       this.take(item);
       this.emit('remove', item);
       this.add(moved);

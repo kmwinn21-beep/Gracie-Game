@@ -256,12 +256,12 @@ const undoStack = [];
 function remember(op) { undoStack.push(op); if (undoStack.length > 200) undoStack.shift(); }
 
 function selectTool(t) {
+  if (t !== 'select') deselect();
   tool = t;
-  closePopup();
   document.querySelectorAll('.item-card, .tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const def = ITEMS[t];
   setGhost(def ? t : null, color);
-  hint(t === 'hand' ? (isTouch ? 'Drag to look around. Two fingers to zoom. Tap a thing to turn it, or hold it to move it.' : 'Drag to look around. Drag a thing to move it. Click it to turn or remove it.')
+  hint(t === 'select' ? selectHint() : t === 'hand' ? (isTouch ? 'Drag to look around. Two fingers to zoom. Tap a thing to pick it, or hold it to move it.' : 'Drag to look around. Drag a thing to move it. Click it to turn, move or delete it.')
     : t === 'erase' ? 'Tap or drag over things to erase them. 🧽'
     : def.kind === 'ground' ? `Drag to paint ${def.name.toLowerCase()}! ${isTouch ? 'Use two fingers to look around.' : ''}`
     : def.kind === 'block' ? 'Tap to stack blocks! Tap the side of a block to build next to it. 🧱'
@@ -340,7 +340,6 @@ canvas.addEventListener('pointerdown', e => {
   if (walker.active) return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  closePopup();
   if (pointers.size === 2) { // two fingers: zoom and move around
     const [a, b] = [...pointers.values()];
     cancelDrag();
@@ -350,9 +349,10 @@ canvas.addEventListener('pointerdown', e => {
   if (pointers.size > 2) return;
   const sx = e.clientX, sy = e.clientY;
   if (e.button === 2 || e.button === 1) return startPan(e);
-  if (tool === 'hand') {
-    const hit = itemAt(sx, sy);
-    drag = hit ? { mode: 'maybe-move', item: hit.item, sx, sy, grabTile: tileOf(groundAt(sx, sy)), touch: e.pointerType === 'touch' } : { mode: 'pan', grab: groundAt(sx, sy), sx, sy };
+  if (tool === 'hand' || tool === 'select') {
+    const hit = moveMode ? null : itemAt(sx, sy);
+    // the picked thing can be dragged right away (no need to hold)
+    drag = hit ? { mode: 'maybe-move', item: hit.item, sx, sy, grabTile: tileOf(groundAt(sx, sy)), touch: e.pointerType === 'touch', now: hit.item.id === selId } : { mode: 'pan', grab: groundAt(sx, sy), sx, sy, tap: true };
     // On a phone, hold your finger on something to pick it up (a quick drag just looks around).
     if (drag.touch) {
       const d = drag;
@@ -378,9 +378,9 @@ canvas.addEventListener('pointermove', e => {
   }
   const cx = e.clientX, cy = e.clientY;
   if (!drag) { hover(cx, cy); return; }
-  if (drag.mode === 'pan') return panTo(cx, cy, drag.grab);
+  if (drag.mode === 'pan') { if (drag.tap && Math.hypot(cx - drag.sx, cy - drag.sy) > 8) drag.tap = false; return panTo(cx, cy, drag.grab); }
   if (drag.mode === 'maybe-move' && Math.hypot(cx - drag.sx, cy - drag.sy) > 8) {
-    if (drag.touch) { drag = { mode: 'pan', grab: groundAt(drag.sx, drag.sy) }; return panTo(cx, cy, drag.grab); }
+    if (drag.touch && !drag.now) { drag = { mode: 'pan', grab: groundAt(drag.sx, drag.sy) }; return panTo(cx, cy, drag.grab); }
     pickUp(drag.item, drag.grabTile);
   }
   if (drag.mode === 'move') return moveGhost(cx, cy);
@@ -398,8 +398,9 @@ function endPointer(e) {
   if (e.type === 'pointerup') {
     if (drag.mode === 'place') place(planAt(cx, cy));
     if (drag.mode === 'paint' && drag.first && !drag.started) place({ t: tool, x: drag.first.x, z: drag.first.z, r: rotation, c: color });
-    if (drag.mode === 'maybe-move') openPopup(drag.item, cx, cy);
-    if (drag.mode === 'move') dropMoved(cx, cy);
+    if (drag.mode === 'maybe-move') selectItem(drag.item);
+    if (drag.mode === 'pan' && drag.tap && (tool === 'select' || tool === 'hand')) { if (moveMode) moveSelectedTo(cx, cy); else if (selId) deselect(); }
+    if (drag.mode === 'move') { const id = drag.item.id; dropMoved(cx, cy); if (tool === 'select' && town.items.has(id)) { selId = id; setTimeout(renderSelbar, 0); } }
   } else cancelDrag();
   if (drag?.mode === 'move') cancelDrag();
   drag = null;
@@ -412,6 +413,14 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (!walker.active) 
 canvas.addEventListener('pointerleave', () => { if (!drag) hideGhost(); });
 
 function hover(cx, cy) {
+  if (moveMode && selected()) {
+    const it = selected(), t = tileOf(groundAt(cx, cy));
+    if (!onMap(t)) return hideGhost();
+    const [fw, fd] = footprint(it);
+    setGhost(it.t, it.c);
+    const plan = withStack({ t: it.t, c: it.c, r: it.r, x: t.x - Math.floor((fw - 1) / 2), z: t.z - Math.floor((fd - 1) / 2) });
+    return showGhost(plan, town.canPlace(plan, it.id));
+  }
   const plan = ITEMS[tool] ? planAt(cx, cy) : null;
   if (!plan) return hideGhost();
   if ('ground' in plan) { marker.visible = true; marker.scale.set(1, 1, 1); const [x, z] = tileCenter(plan.x, plan.z); marker.position.set(x, 0.03, z); marker.material.color.set(GROUNDS[plan.ground].color); return; }
@@ -481,7 +490,7 @@ function eraseAt(cx, cy) {
 
 // Picking something up and moving it somewhere else.
 function pickUp(item, grabTile) {
-  closePopup();
+
   drag = { mode: 'move', item, grab: grabTile ? { dx: grabTile.x - item.x, dz: grabTile.z - item.z } : { dx: 0, dz: 0 } };
   meshes.get(item.id).visible = false;
   setGhost(item.t, item.c);
@@ -502,7 +511,7 @@ function dropMoved(cx, cy) {
     remember({ type: 'move', id: it.id, x: it.x, z: it.z, r: it.r });
     doOp({ type: 'move', id: it.id, x: plan.x, z: plan.z, r: it.r });
     placeSound();
-  } else if (plan) toast("It doesn't fit there!");
+  } else if (plan && (plan.x !== it.x || plan.z !== it.z)) toast("It doesn't fit there!");
 }
 function cancelDrag() {
   if (drag?.mode === 'move') { const m = meshes.get(drag.item.id); if (m) m.visible = true; setGhost(ITEMS[tool] ? tool : null, color); }
@@ -529,35 +538,96 @@ function cardDrag(e, t) {
   selectTool(t);
 }
 
-// ---------- The little menu when you tap something ----------
-let popupItem = null;
-function openPopup(item, cx, cy) {
-  popupItem = item;
-  const def = ITEMS[item.t];
-  const p = $('popup');
-  p.innerHTML = `<b>${def.emoji} ${def.name}</b>
-    <div class="row"><button id="p-turn">🔄 Turn</button><button id="p-copy">📋 Copy</button><button id="p-del">🗑️ Remove</button></div>`;
-  p.hidden = false;
-  p.style.left = Math.min(innerWidth - p.offsetWidth - 8, Math.max(8, cx - p.offsetWidth / 2)) + 'px';
-  p.style.top = Math.max(60, cy - p.offsetHeight - 20) + 'px';
-  $('p-turn').onclick = () => {
-    const it = town.items.get(item.id); if (!it) return closePopup();
-    const next = { ...it, r: (it.r + 1) % 4 };
-    if (!town.canPlace(next, it.id)) return toast('No room to turn it there!');
-    remember({ type: 'move', id: it.id, x: it.x, z: it.z, r: it.r });
-    doOp({ type: 'move', id: it.id, x: it.x, z: it.z, r: next.r });
-    placeSound();
-  };
-  $('p-copy').onclick = () => { rotation = item.r; color = item.c; selectTool(item.t); renderColors(); };
-  $('p-del').onclick = () => { const it = town.items.get(item.id); if (it) erase(it); closePopup(); };
+// ---------- Select: tap a thing to turn it, move it, recolor it or delete it ----------
+let selId = null, moveMode = false;
+const selBox = new THREE.Box3();
+const selHelper = new THREE.Box3Helper(selBox, '#ffd43b');
+selHelper.visible = false; scene.add(selHelper);
+const selRing = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffd43b', transparent: true, opacity: 0.5, depthWrite: false }));
+selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
+const selected = () => selId && town.items.get(selId);
+
+function selectItem(item) {
+  if (tool !== 'select') selectTool('select');
+  selId = item.id; moveMode = false;
+  renderSelbar();
+  placeSound();
 }
-function closePopup() { $('popup').hidden = true; popupItem = null; }
-town.on('remove', item => { if (popupItem?.id === item.id) closePopup(); });
+function deselect() {
+  selId = null; moveMode = false;
+  $('selbar').hidden = true; selHelper.visible = false; selRing.visible = false;
+  document.body.classList.remove('selecting');
+  if (tool === 'select') hint(selectHint());
+}
+const selectHint = () => isTouch ? '👆 Tap a thing to pick it. Then turn it, move it or delete it!' : '👆 Click a thing to pick it. Then turn it, move it or delete it!';
+function renderSelbar() {
+  const it = selected();
+  if (!it) return deselect();
+  const def = ITEMS[it.t];
+  const bar = $('selbar');
+  const tip = moveMode ? `✋ ${isTouch ? 'Tap' : 'Click'} the spot where it should go!`
+    : `Drag it to move it, or use the buttons below.`;
+  bar.innerHTML = `
+    <div class="sel-title">${def.emoji} ${def.name}</div>
+    <div class="sel-hint">${tip}</div>
+    <div class="sel-row">
+      <button id="s-left" title="Turn left">↺<span>Turn</span></button>
+      <button id="s-right" title="Turn right (R)">↻<span>Turn</span></button>
+      <button id="s-move" class="${moveMode ? 'on' : ''}" title="Move (M)">✋<span>Move</span></button>
+      <button id="s-copy" title="Make more like this">📋<span>Copy</span></button>
+      <button id="s-del" class="danger" title="Delete (Delete key)">🗑️<span>Delete</span></button>
+      <button id="s-done" class="done" title="Done (Esc)">✓<span>Done</span></button>
+    </div>
+    ${def.colored ? `<div class="sel-colors">${COLORS.map((c, i) => `<button class="sw ${i === it.c ? 'on' : ''}" data-i="${i}" style="background:${c}" aria-label="Color ${i + 1}"></button>`).join('')}</div>` : ''}`;
+  bar.hidden = false;
+  document.body.classList.add('selecting');
+  $('s-left').onclick = () => turnSelected(-1);
+  $('s-right').onclick = () => turnSelected(1);
+  $('s-move').onclick = () => { moveMode = !moveMode; renderSelbar(); };
+  $('s-copy').onclick = () => { const it = selected(); if (!it) return; rotation = it.r; color = it.c; category = def.cat; deselect(); renderTabs(); renderCards(); renderColors(); selectTool(it.t); };
+  $('s-del').onclick = deleteSelected;
+  $('s-done').onclick = deselect;
+  bar.querySelectorAll('.sw').forEach(b => b.onclick = () => recolorSelected(+b.dataset.i));
+}
+function changeSelected(fields, failMsg) {
+  const it = selected(); if (!it) return false;
+  const next = { x: it.x, z: it.z, r: it.r, c: it.c, ...fields };
+  if (!town.canPlace({ ...it, ...next }, it.id)) { toast(failMsg); return false; }
+  remember({ type: 'move', id: it.id, x: it.x, z: it.z, r: it.r, c: it.c });
+  doOp({ type: 'move', id: it.id, ...next });
+  placeSound();
+  return true;
+}
+function turnSelected(dir) { const it = selected(); if (it) changeSelected({ r: (it.r + dir + 4) % 4 }, 'No room to turn it there!'); }
+function recolorSelected(c) { if (changeSelected({ c }, '')) setTimeout(renderSelbar, 0); }
+function deleteSelected() { const it = selected(); if (it) erase(it); deselect(); }
+// Move the picked thing so it sits on the tapped square.
+function moveSelectedTo(cx, cy) {
+  const it = selected(), t = tileOf(groundAt(cx, cy));
+  if (!it || !onMap(t)) return;
+  const [fw, fd] = footprint(it);
+  const x = t.x - Math.floor((fw - 1) / 2), z = t.z - Math.floor((fd - 1) / 2);
+  if (x === it.x && z === it.z) { moveMode = false; return renderSelbar(); }
+  if (changeSelected({ x, z }, "It doesn't fit there!")) { moveMode = false; setTimeout(renderSelbar, 0); }
+}
+function updateSelection() {
+  const it = selected(), m = it && meshes.get(it.id);
+  if (!it) { if (selId) deselect(); return; }
+  if (!m) return;
+  selBox.setFromObject(m); selBox.expandByScalar(0.06);
+  selHelper.visible = m.visible;
+  const [fw, fd] = footprint(it);
+  selRing.visible = m.visible;
+  selRing.scale.set(fw + 0.2, fd + 0.2, 1);
+  selRing.position.set(it.x - N / 2 + fw / 2, (it.y || 0) * BLOCK_H + 0.04, it.z - N / 2 + fd / 2);
+  selRing.material.opacity = 0.35 + Math.sin(performance.now() / 200) * 0.15;
+}
 
 // ---------- Bottom bar ----------
 function renderTabs() {
   $('tabs').innerHTML = `
     <button class="tool" data-t="hand" title="Look around (Esc)">🖐️<span>Look</span></button>
+    <button class="tool" data-t="select" title="Select a thing to turn, move or delete it (V)">👆<span>Select</span></button>
     <button class="tool" data-t="erase" title="Eraser (X)">🧽<span>Erase</span></button>
     <span class="sep"></span>
     ${CATEGORIES.map(c => `<button class="tab ${c.id === category ? 'on' : ''}" data-cat="${c.id}">${c.emoji}<span>${c.name}</span></button>`).join('')}`;
@@ -584,7 +654,7 @@ renderTabs(); renderCards(); renderColors();
 const walker = createWalker({
   scene, camera, canvas, town, meshes, room,
   onChange: on => {
-    closePopup(); hideGhost(); keysDown.clear(); pointers.clear(); drag = null; pinch = null;
+    deselect(); hideGhost(); keysDown.clear(); pointers.clear(); drag = null; pinch = null;
     if (on) toast(isTouch ? '🚶 Left thumb walks, right thumb looks!' : '🚶 WASD or arrows to walk, Space to jump, drag to look. Esc to build again.');
     else { const m = walker.me(); if (m) { cam.x = m.x; cam.z = m.z; } selectTool('hand'); }
   },
@@ -622,7 +692,14 @@ addEventListener('keydown', e => {
   if (walker.active) { if (e.key === 'Escape' || e.key.toLowerCase() === 'b') walker.stop(); return; }
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); return undo(); }
+  if (selId) {
+    if (k === 'r') return e.preventDefault(), turnSelected(1);
+    if (k === 'delete' || k === 'backspace') return e.preventDefault(), deleteSelected();
+    if (k === 'escape') return deselect();
+    if (k === 'm') { moveMode = !moveMode; return renderSelbar(); }
+  }
   if (k === 'r') turnTool();
+  else if (k === 'v') selectTool('select');
   else if (k === 'q') turn(-1);
   else if (k === 'e') turn(1);
   else if (k === 'escape') selectTool('hand');
@@ -649,7 +726,8 @@ function openHelp() {
       <li><b>Drag</b> a house, shop, tree or animal from the bottom bar onto the snow.</li>
       <li>🛣️ <b>Roads &amp; Lakes</b>: pick one, then drag across the snow to paint.</li>
       <li>🧱 <b>Build Your Own</b>: pick a color, then tap to stack blocks into your own house!</li>
-      <li>🖐️ <b>Look</b>: drag to move around. ${isTouch ? 'Pinch with two fingers to zoom.' : 'Scroll to zoom.'} Tap something to turn, copy or remove it. Drag it to move it.</li>
+      <li>🖐️ <b>Look</b>: drag to move around. ${isTouch ? 'Pinch with two fingers to zoom.' : 'Scroll to zoom.'} Drag a thing to move it.</li>
+      <li>👆 <b>Select</b>: tap something you already built to turn it, move it, change its color or delete it.</li>
       <li>🚶 <b>Walk</b>: walk around your town! ${isTouch ? 'Left thumb walks, right thumb looks.' : 'WASD or arrow keys to walk, Space to jump, drag the mouse to look.'}</li>
       <li>🌙 Turn on <b>night</b> to see all the Christmas lights glow!</li>
     </ul>
@@ -713,6 +791,7 @@ function frame(now = performance.now()) {
   }
   if (!walker.active) updateCamera(dt);
   walker.update(dt);
+  updateSelection();
   for (const m of animated) m.userData.animate(time, dt);
   const p = snowGeo.attributes.position;
   for (let k = 0; k < 1500; k++) {
